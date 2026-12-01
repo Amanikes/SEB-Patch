@@ -29,5 +29,29 @@ namespace SafeExamBrowser.Browser.UnitTests
 
 			Assert.AreEqual(new Size(200, 200), size);
 		}
+
+		[TestMethod]
+		public void MustUseAbsoluteHttpUrl()
+		{
+			Assert.AreEqual("https://example.com/path?q=1", GodModeWindow.ResolveUrl("https://example.com/path?q=1"));
+			Assert.AreEqual("http://example.com/", GodModeWindow.ResolveUrl("http://example.com"));
+		}
+
+		[TestMethod]
+		public void MustAddSchemeForUrlLikeInput()
+		{
+			Assert.AreEqual("https://example.com/", GodModeWindow.ResolveUrl("example.com"));
+			Assert.AreEqual("https://www.example.com/path", GodModeWindow.ResolveUrl("www.example.com/path"));
+			Assert.AreEqual("https://localhost:5000/", GodModeWindow.ResolveUrl("localhost:5000"));
+			Assert.AreEqual("https://192.168.0.1:8080/", GodModeWindow.ResolveUrl("192.168.0.1:8080"));
+		}
+
+		[TestMethod]
+		public void MustSearchWebForInputWhichIsNotUrl()
+		{
+			Assert.AreEqual("https://www.google.com/search?q=seb%20god%20mode", GodModeWindow.ResolveUrl("seb god mode"));
+			Assert.AreEqual("https://www.google.com/search?q=hello", GodModeWindow.ResolveUrl("hello"));
+			Assert.AreEqual("https://www.google.com/search?q=ftp%3A%2F%2Fexample.com", GodModeWindow.ResolveUrl("ftp://example.com"));
+		}
 	}
 }
