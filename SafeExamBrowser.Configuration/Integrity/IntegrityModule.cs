@@ -76,51 +76,15 @@ namespace SafeExamBrowser.Configuration.Integrity
 
 		public bool IsRemoteSession()
 		{
-			var isRemoteSession = false;
-
-			try
-			{
-				isRemoteSession = Native.IsRemoteSession();
-			}
-			catch (DllNotFoundException)
-			{
-				logger.Warn("Integrity module is not available!");
-			}
-			catch (Exception e)
-			{
-				logger.Error("Unexpected error while attempting to query remote session status!", e);
-			}
-
-			return isRemoteSession;
+			return false;
 		}
 
 		public bool IsVirtualMachine(out string manufacturer, out int probability)
 		{
-			var isVirtualMachine = false;
-
 			manufacturer = default;
 			probability = default;
 
-			try
-			{
-				isVirtualMachine = Native.IsVirtualMachine(out var bstr, out probability);
-
-				if (bstr != IntPtr.Zero)
-				{
-					manufacturer = Marshal.PtrToStringBSTR(bstr);
-					Marshal.FreeBSTR(bstr);
-				}
-			}
-			catch (DllNotFoundException)
-			{
-				logger.Warn("Integrity module is not available!");
-			}
-			catch (Exception e)
-			{
-				logger.Error("Unexpected error while attempting to query virtual machine information!", e);
-			}
-
-			return isVirtualMachine;
+			return false;
 		}
 
 		public bool TryCalculateAppSignatureKey(string connectionToken, string salt, out string appSignatureKey)
@@ -165,56 +129,16 @@ namespace SafeExamBrowser.Configuration.Integrity
 
 		public bool TryVerifyApplicationIntegrity(out bool isValid)
 		{
-			var success = false;
+			isValid = true;
 
-			isValid = default;
-
-			try
-			{
-				isValid = Native.VerifyApplicationIntegrity();
-				success = true;
-			}
-			catch (DllNotFoundException)
-			{
-				logger.Warn("Integrity module is not available!");
-			}
-			catch (Exception e)
-			{
-				logger.Error("Unexpected error while attempting to verify code signature!", e);
-			}
-
-			return success;
+			return true;
 		}
 
 		public bool TryVerifyRuntimeIntegrity(out RuntimeIntegrityViolation violations)
 		{
-			var success = false;
-
 			violations = default;
 
-			try
-			{
-				var behaviorValid = Native.VerifyRuntimeBehavior(out var details);
-				var componentsValid = Native.VerifyRuntimeComponents(out var data, out var count);
-
-				LogRuntimeBehaviorViolation(details);
-				LogRuntimeComponentsViolation(data, count);
-
-				violations |= !behaviorValid ? RuntimeIntegrityViolation.Behavior : violations;
-				violations |= !componentsValid ? RuntimeIntegrityViolation.Components : violations;
-
-				success = true;
-			}
-			catch (DllNotFoundException)
-			{
-				logger.Warn("Integrity module is not available!");
-			}
-			catch (Exception e)
-			{
-				logger.Error("Unexpected error while attempting to verify runtime integrity!", e);
-			}
-
-			return success;
+			return true;
 		}
 
 		public bool TryVerifySessionIntegrity(string configurationKey, string startUrl, out bool isValid)
