@@ -103,7 +103,7 @@ namespace SafeExamBrowser.Configuration.Cryptography
 					}
 					else
 					{
-						logger.Warn("Failed to calculate browser exam key using integrity module! Falling back to simplified calculation...");
+						logger.Debug("Failed to calculate browser exam key using integrity module! Falling back to simplified calculation...");
 
 						using (var algorithm = new HMACSHA256(salt))
 						{
