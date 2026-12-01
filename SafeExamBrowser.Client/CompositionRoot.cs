@@ -133,6 +133,7 @@ namespace SafeExamBrowser.Client
 			var operations = BuildOperations(applicationFactory, clipboard, displayMonitor, fileSystemDialog, runtimeProxy);
 			var responsibilities = BuildResponsibilities(coordinator, displayMonitor, explorerShell, runtimeProxy, sentinel, shutdown);
 
+			context.Clipboard = clipboard;
 			context.HashAlgorithm = new HashAlgorithm();
 			context.MessageBox = messageBox;
 			context.Responsibilities = responsibilities;

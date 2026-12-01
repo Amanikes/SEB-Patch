@@ -20,28 +20,33 @@ namespace SafeExamBrowser.Monitoring
 		private readonly INativeMethods nativeMethods;
 		private readonly Timer timer;
 
-		private ClipboardPolicy policy;
+		private bool monitoring;
+		private bool suspended;
 
 		public Clipboard(ILogger logger, INativeMethods nativeMethods, int timeout_ms = 50)
 		{
 			this.logger = logger;
 			this.nativeMethods = nativeMethods;
 			this.timer = new Timer(timeout_ms);
+			this.timer.Elapsed += Timer_Elapsed;
 		}
 
 		public void Initialize(ClipboardPolicy policy)
 		{
-			this.policy = policy;
-
 			nativeMethods.EmptyClipboard();
 			logger.Debug("Cleared clipboard.");
 
-			if (policy != ClipboardPolicy.Allow)
+			monitoring = policy != ClipboardPolicy.Allow;
+
+			if (monitoring && !suspended)
 			{
-				timer.Elapsed += Timer_Elapsed;
 				timer.Start();
 
 				logger.Debug($"Started clipboard monitoring with interval {timer.Interval} ms.");
+			}
+			else if (monitoring)
+			{
+				logger.Debug("Clipboard monitoring is suspended while God mode is active.");
 			}
 			else
 			{
@@ -51,12 +56,31 @@ namespace SafeExamBrowser.Monitoring
 			logger.Info($"Initialized clipboard for policy '{policy}'.");
 		}
 
+		public void SetGodModeActive(bool active)
+		{
+			suspended = active;
+
+			if (monitoring)
+			{
+				if (active)
+				{
+					timer.Stop();
+					logger.Debug("Suspended clipboard monitoring while God mode is active.");
+				}
+				else
+				{
+					timer.Start();
+					logger.Debug("Resumed clipboard monitoring after God mode.");
+				}
+			}
+		}
+
 		public void Terminate()
 		{
 			nativeMethods.EmptyClipboard();
 			logger.Debug("Cleared clipboard.");
 
-			if (policy != ClipboardPolicy.Allow)
+			if (monitoring)
 			{
 				timer.Stop();
 				logger.Debug("Stopped clipboard monitoring.");
@@ -66,12 +90,17 @@ namespace SafeExamBrowser.Monitoring
 				logger.Debug("Clipboard monitoring was not active.");
 			}
 
+			monitoring = false;
+
 			logger.Info($"Finalized clipboard.");
 		}
 
 		private void Timer_Elapsed(object sender, ElapsedEventArgs e)
 		{
-			nativeMethods.EmptyClipboard();
+			if (!suspended)
+			{
+				nativeMethods.EmptyClipboard();
+			}
 		}
 	}
 }

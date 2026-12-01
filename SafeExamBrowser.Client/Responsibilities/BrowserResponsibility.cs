@@ -80,6 +80,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 			if (Browser != default)
 			{
 				Browser.ConfigurationDownloadRequested -= Browser_ConfigurationDownloadRequested;
+				Browser.GodModeWindowToggled -= Browser_GodModeWindowToggled;
 				Browser.LoseFocusRequested -= Browser_LoseFocusRequested;
 				Browser.TerminationRequested -= Browser_TerminationRequested;
 				Browser.UserIdentifierDetected -= Browser_UserIdentifierDetected;
@@ -94,6 +95,7 @@ namespace SafeExamBrowser.Client.Responsibilities
 		private void RegisterEvents()
 		{
 			Browser.ConfigurationDownloadRequested += Browser_ConfigurationDownloadRequested;
+			Browser.GodModeWindowToggled += Browser_GodModeWindowToggled;
 			Browser.LoseFocusRequested += Browser_LoseFocusRequested;
 			Browser.TerminationRequested += Browser_TerminationRequested;
 			Browser.UserIdentifierDetected += Browser_UserIdentifierDetected;
@@ -113,6 +115,19 @@ namespace SafeExamBrowser.Client.Responsibilities
 					Browser.ToggleGodModeWindow();
 				}
 			}));
+		}
+
+		private void Browser_GodModeWindowToggled(bool isOpen)
+		{
+			if (Context.KeyboardInterceptor != default)
+			{
+				Context.KeyboardInterceptor.SetGodModeActive(isOpen);
+			}
+
+			if (Context.Clipboard != default)
+			{
+				Context.Clipboard.SetGodModeActive(isOpen);
+			}
 		}
 
 		private void Browser_ConfigurationDownloadRequested(string fileName, DownloadEventArgs args)

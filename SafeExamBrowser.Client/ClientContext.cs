@@ -17,6 +17,7 @@ using SafeExamBrowser.Configuration.Contracts;
 using SafeExamBrowser.Configuration.Contracts.Cryptography;
 using SafeExamBrowser.Configuration.Contracts.Integrity;
 using SafeExamBrowser.Core.Contracts.ResponsibilityModel;
+using SafeExamBrowser.Monitoring.Contracts;
 using SafeExamBrowser.Monitoring.Contracts.Keyboard;
 using SafeExamBrowser.Proctoring.Contracts;
 using SafeExamBrowser.Server.Contracts;
@@ -52,6 +53,11 @@ namespace SafeExamBrowser.Client
 		/// The browser application.
 		/// </summary>
 		internal IBrowserApplication Browser { get; set; }
+
+		/// <summary>
+		/// The clipboard monitor.
+		/// </summary>
+		internal IClipboard Clipboard { get; set; }
 
 		/// <summary>
 		/// The client communication host.

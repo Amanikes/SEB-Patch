@@ -19,6 +19,11 @@ namespace SafeExamBrowser.Monitoring.Contracts.Keyboard
 		event GodModeRequestedEventHandler GodModeRequested;
 
 		/// <summary>
+		/// Determines whether the God mode window is currently active, in which case clipboard shortcuts must be allowed.
+		/// </summary>
+		void SetGodModeActive(bool active);
+
+		/// <summary>
 		/// Starts intercepting keyboard input.
 		/// </summary>
 		void Start();

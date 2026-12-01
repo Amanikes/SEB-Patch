@@ -21,6 +21,11 @@ namespace SafeExamBrowser.Monitoring.Contracts
 		void Initialize(ClipboardPolicy policy);
 
 		/// <summary>
+		/// Determines whether the God mode window is currently active, in which case the clipboard must not be cleared.
+		/// </summary>
+		void SetGodModeActive(bool active);
+
+		/// <summary>
 		/// Finalizes the system clipboard.
 		/// </summary>
 		void Terminate();

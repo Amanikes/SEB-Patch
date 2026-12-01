@@ -37,6 +37,11 @@ namespace SafeExamBrowser.Browser.Contracts
 		event UserIdentifierDetectedEventHandler UserIdentifierDetected;
 
 		/// <summary>
+		/// Event fired when the God mode window has been opened or closed.
+		/// </summary>
+		event GodModeWindowToggledEventHandler GodModeWindowToggled;
+
+		/// <summary>
 		/// Transfers the focus to the browser application. If the parameter is <c>true</c>, the first focusable element in the browser window
 		/// receives focus (passing forward of focus). Otherwise, the last element receives focus.
 		/// </summary>

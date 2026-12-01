@@ -56,6 +56,7 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 		};
 
 		private readonly GodModeShortcut? godModeShortcut;
+		private bool godModeActive;
 		private bool leftShiftPressed;
 		private bool rightShiftPressed;
 		private Guid? hookId;
@@ -71,6 +72,11 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 			this.nativeMethods = nativeMethods;
 			this.settings = settings;
 			this.godModeShortcut = ParseGodModeShortcut(settings?.GodModeKey);
+		}
+
+		public void SetGodModeActive(bool active)
+		{
+			godModeActive = active;
 		}
 
 		public void Start()
@@ -135,9 +141,9 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 			block |= modifier.HasFlag(KeyModifier.Alt) && key == Key.Space;
 			block |= modifier.HasFlag(KeyModifier.Alt) && key == Key.Tab;
 
-			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.C && !settings.AllowCtrlC;
+			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.C && !settings.AllowCtrlC && !godModeActive;
 			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.Escape && !settings.AllowCtrlEsc;
-			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.V && !settings.AllowCtrlV;
+			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.V && !settings.AllowCtrlV && !godModeActive;
 			block |= modifier.HasFlag(KeyModifier.Ctrl) && key == Key.X && !settings.AllowCtrlX;
 
 			block |= modifier.HasFlag(KeyModifier.Injected) && !settings.AllowInjected;

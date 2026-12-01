@@ -132,6 +132,33 @@ namespace SafeExamBrowser.Client.UnitTests.Monitoring
 			Assert.IsFalse(requested);
 		}
 
+		[TestMethod]
+		public void MustBlockClipboardShortcutsByDefault()
+		{
+			var settings = new KeyboardSettings { AllowCtrlC = false, AllowCtrlV = false };
+			CreateAndStart(settings);
+
+			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.C), KeyModifier.Ctrl, KeyState.Pressed));
+			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.V), KeyModifier.Ctrl, KeyState.Pressed));
+		}
+
+		[TestMethod]
+		public void MustAllowClipboardShortcutsWhileGodModeIsActive()
+		{
+			var settings = new KeyboardSettings { AllowCtrlC = false, AllowCtrlV = false };
+			var sut = CreateAndStart(settings);
+
+			sut.SetGodModeActive(true);
+
+			Assert.IsFalse(callback(KeyInterop.VirtualKeyFromKey(Key.C), KeyModifier.Ctrl, KeyState.Pressed));
+			Assert.IsFalse(callback(KeyInterop.VirtualKeyFromKey(Key.V), KeyModifier.Ctrl, KeyState.Pressed));
+
+			sut.SetGodModeActive(false);
+
+			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.C), KeyModifier.Ctrl, KeyState.Pressed));
+			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.V), KeyModifier.Ctrl, KeyState.Pressed));
+		}
+
 		private KeyboardInterceptor CreateAndStart(KeyboardSettings settings)
 		{
 			var interceptor = new KeyboardInterceptor(logger.Object, nativeMethods.Object, settings);

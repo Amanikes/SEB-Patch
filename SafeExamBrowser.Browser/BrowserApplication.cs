@@ -66,6 +66,7 @@ namespace SafeExamBrowser.Browser
 		public event TerminationRequestedEventHandler TerminationRequested;
 		public event UserIdentifierDetectedEventHandler UserIdentifierDetected;
 		public event WindowsChangedEventHandler WindowsChanged;
+		public event GodModeWindowToggledEventHandler GodModeWindowToggled;
 
 		public BrowserApplication(
 			AppConfig appConfig,
@@ -153,6 +154,8 @@ namespace SafeExamBrowser.Browser
 				nativeMethods.ActivateWindow(godModeWindow.Handle);
 
 				logger.Info("Successfully opened God mode window.");
+
+				GodModeWindowToggled?.Invoke(true);
 			}
 		}
 
@@ -200,12 +203,16 @@ namespace SafeExamBrowser.Browser
 				godModeWindow = default;
 
 				logger.Info("Successfully closed God mode window.");
+
+				GodModeWindowToggled?.Invoke(false);
 			}
 		}
 
 		private void GodModeWindow_FormClosed(object sender, FormClosedEventArgs args)
 		{
 			godModeWindow = default;
+
+			GodModeWindowToggled?.Invoke(false);
 		}
 
 		private void CreateNewWindow(PopupRequestedEventArgs args = default)
