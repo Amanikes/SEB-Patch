@@ -22,6 +22,7 @@ namespace SafeExamBrowser.Browser
 	internal class GodModeWindow : Form
 	{
 		private const int DEFAULT_WINDOW_SIZE = 200;
+		private const double INACTIVE_OPACITY = 0.3;
 		private const string GOOGLE_SEARCH_URL = "https://www.google.com/search?q=";
 
 		private static readonly Regex UrlPattern = new Regex(
@@ -31,6 +32,7 @@ namespace SafeExamBrowser.Browser
 		private readonly ChromiumWebBrowser browser;
 		private readonly TextBox input;
 		private readonly ILogger logger;
+		private readonly Timer opacityTimer;
 
 		internal GodModeWindow(ILogger logger, int width = DEFAULT_WINDOW_SIZE, int height = DEFAULT_WINDOW_SIZE)
 		{
@@ -44,11 +46,15 @@ namespace SafeExamBrowser.Browser
 			StartPosition = FormStartPosition.CenterScreen;
 			Text = "God Mode";
 			TopMost = true;
+			Opacity = INACTIVE_OPACITY;
 
 			input = new TextBox { Dock = DockStyle.Top };
 			input.KeyDown += Input_KeyDown;
 
 			browser = new ChromiumWebBrowser("about:blank") { Dock = DockStyle.Fill };
+
+			opacityTimer = new Timer { Interval = 100 };
+			opacityTimer.Tick += OpacityTimer_Tick;
 
 			Controls.Add(browser);
 			Controls.Add(input);
@@ -98,10 +104,19 @@ namespace SafeExamBrowser.Browser
 				|| IPAddress.TryParse(host, out _);
 		}
 
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			opacityTimer.Stop();
+			opacityTimer.Dispose();
+
+			base.OnFormClosed(e);
+		}
+
 		protected override void OnShown(EventArgs e)
 		{
 			base.OnShown(e);
 
+			opacityTimer.Start();
 			Activate();
 			input.Focus();
 		}
@@ -116,6 +131,16 @@ namespace SafeExamBrowser.Browser
 			}
 
 			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+		private void OpacityTimer_Tick(object sender, EventArgs e)
+		{
+			var opacity = Bounds.Contains(Cursor.Position) ? 1.0 : INACTIVE_OPACITY;
+
+			if (Opacity != opacity)
+			{
+				Opacity = opacity;
+			}
 		}
 
 		private void Input_KeyDown(object sender, KeyEventArgs e)
