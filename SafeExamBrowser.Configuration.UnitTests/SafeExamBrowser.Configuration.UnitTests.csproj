@@ -266,6 +266,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ConfigurationData\DataMapperTests.cs" />
     <Compile Include="ConfigurationData\DataProcessorTests.cs" />
     <Compile Include="ConfigurationRepositoryTests.cs" />
     <Compile Include="Cryptography\HashAlgorithmTests.cs" />

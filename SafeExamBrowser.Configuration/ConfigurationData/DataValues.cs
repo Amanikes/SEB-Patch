@@ -187,6 +187,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			settings.Browser.DeleteCookiesOnShutdown = true;
 			settings.Browser.DeleteCookiesOnStartup = true;
 			settings.Browser.EnableBrowser = true;
+			settings.Browser.GodModeWindowHeight = 200;
+			settings.Browser.GodModeWindowWidth = 200;
 			settings.Browser.MainWindow.AllowAddressBar = false;
 			settings.Browser.MainWindow.AllowBackwardNavigation = false;
 			settings.Browser.MainWindow.AllowDeveloperConsole = false;
@@ -241,6 +243,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			settings.Keyboard.AllowInjected = false;
 			settings.Keyboard.AllowPrintScreen = false;
 			settings.Keyboard.AllowSystemKey = false;
+			settings.Keyboard.GodModeKey = "Ctrl+Shift+X";
 
 			settings.LogLevel = LogLevel.Debug;
 

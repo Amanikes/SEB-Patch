@@ -9,7 +9,7 @@
 namespace SafeExamBrowser.Monitoring.Contracts.Keyboard
 {
 	/// <summary>
-	/// Event fired when the user requests the activation of the God mode (Ctrl + Shift + X).
+	/// Event fired when the user requests the activation of the God mode.
 	/// </summary>
 	public delegate void GodModeRequestedEventHandler();
 }

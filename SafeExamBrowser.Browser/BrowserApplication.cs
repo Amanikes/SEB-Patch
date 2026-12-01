@@ -147,7 +147,7 @@ namespace SafeExamBrowser.Browser
 			{
 				logger.Info("Opening God mode window...");
 
-				godModeWindow = new GodModeWindow(logger.CloneFor(nameof(GodModeWindow)));
+				godModeWindow = new GodModeWindow(logger.CloneFor(nameof(GodModeWindow)), settings.GodModeWindowWidth, settings.GodModeWindowHeight);
 				godModeWindow.FormClosed += GodModeWindow_FormClosed;
 				godModeWindow.Show();
 				nativeMethods.ActivateWindow(godModeWindow.Handle);

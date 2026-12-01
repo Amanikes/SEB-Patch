@@ -76,6 +76,9 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 				case Keys.Keyboard.EnableSystemKey:
 					MapEnableSystemKey(settings, value);
 					break;
+				case Keys.Keyboard.GodModeKey:
+					MapGodModeKey(settings, value);
+					break;
 				case Keys.Mouse.EnableMiddleMouseButton:
 					MapEnableMiddleMouseButton(settings, value);
 					break;
@@ -242,6 +245,18 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 			if (value is bool enabled)
 			{
 				settings.Keyboard.AllowSystemKey = enabled;
+			}
+		}
+
+		private void MapGodModeKey(AppSettings settings, object value)
+		{
+			if (value is string key)
+			{
+				settings.Keyboard.GodModeKey = key;
+			}
+			else if (value is null)
+			{
+				settings.Keyboard.GodModeKey = null;
 			}
 		}
 

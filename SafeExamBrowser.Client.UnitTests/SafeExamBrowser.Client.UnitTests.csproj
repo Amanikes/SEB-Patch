@@ -286,6 +286,7 @@
     <Compile Include="Operations\ServerOperationTests.cs" />
     <Compile Include="Operations\ShellOperationTests.cs" />
     <Compile Include="Communication\ClientHostTests.cs" />
+    <Compile Include="Monitoring\KeyboardInterceptorTests.cs" />
     <Compile Include="Notifications\AboutNotificationControllerTests.cs" />
     <Compile Include="Notifications\LogNotificationControllerTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -351,6 +352,10 @@
     <ProjectReference Include="..\SafeExamBrowser.Monitoring.Contracts\SafeExamBrowser.Monitoring.Contracts.csproj">
       <Project>{6d563a30-366d-4c35-815b-2c9e6872278b}</Project>
       <Name>SafeExamBrowser.Monitoring.Contracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SafeExamBrowser.Monitoring\SafeExamBrowser.Monitoring.csproj">
+      <Project>{ef563531-4eb5-44b9-a5ec-d6d6f204469b}</Project>
+      <Name>SafeExamBrowser.Monitoring</Name>
     </ProjectReference>
     <ProjectReference Include="..\SafeExamBrowser.Proctoring.Contracts\SafeExamBrowser.Proctoring.Contracts.csproj">
       <Project>{8e52bd1c-0540-4f16-b181-6665d43f7a7b}</Project>

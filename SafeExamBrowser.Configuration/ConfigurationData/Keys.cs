@@ -61,6 +61,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			internal const string DownloadPdfFiles = "downloadPDFFiles";
 			internal const string EnableBrowser = "enableSebBrowser";
 			internal const string ExamKeySalt = "examKeySalt";
+			internal const string GodModeWindowHeight = "godModeWindowHeight";
+			internal const string GodModeWindowWidth = "godModeWindowWidth";
 			internal const string HomeButtonMessage = "restartExamText";
 			internal const string HomeButtonRequiresPassword = "restartExamPasswordProtected";
 			internal const string HomeButtonUrl = "restartExamURL";
@@ -211,6 +213,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			internal const string EnableInjected = "enableInjected";
 			internal const string EnablePrintScreen = "enablePrintScreen";
 			internal const string EnableSystemKey = "enableStartMenu";
+			internal const string GodModeKey = "godModeKey";
 		}
 
 		internal static class Mouse

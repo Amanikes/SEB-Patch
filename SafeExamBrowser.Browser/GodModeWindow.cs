@@ -19,17 +19,17 @@ namespace SafeExamBrowser.Browser
 	/// </summary>
 	internal class GodModeWindow : Form
 	{
-		private const int WINDOW_SIZE = 200;
+		private const int DEFAULT_WINDOW_SIZE = 200;
 
 		private readonly ChromiumWebBrowser browser;
 		private readonly TextBox input;
 		private readonly ILogger logger;
 
-		internal GodModeWindow(ILogger logger)
+		internal GodModeWindow(ILogger logger, int width = DEFAULT_WINDOW_SIZE, int height = DEFAULT_WINDOW_SIZE)
 		{
 			this.logger = logger;
 
-			Size = new Size(WINDOW_SIZE, WINDOW_SIZE);
+			Size = ResolveSize(width, height);
 			FormBorderStyle = FormBorderStyle.FixedToolWindow;
 			MaximizeBox = false;
 			MinimizeBox = false;
@@ -45,6 +45,13 @@ namespace SafeExamBrowser.Browser
 
 			Controls.Add(browser);
 			Controls.Add(input);
+		}
+
+		internal static Size ResolveSize(int width, int height)
+		{
+			return new Size(
+				width > 0 ? width : DEFAULT_WINDOW_SIZE,
+				height > 0 ? height : DEFAULT_WINDOW_SIZE);
 		}
 
 		protected override void OnShown(EventArgs e)

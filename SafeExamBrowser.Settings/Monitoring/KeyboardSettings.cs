@@ -130,5 +130,15 @@ namespace SafeExamBrowser.Settings.Monitoring
 		/// Determines whether the user may use the system key.
 		/// </summary>
 		public bool AllowSystemKey { get; set; }
+
+		/// <summary>
+		/// Defines the key or shortcut combination used to toggle the God mode window (e.g. "Ctrl+Shift+X", "Ctrl+Alt+G", "F9").
+		/// </summary>
+		public string GodModeKey { get; set; }
+
+		public KeyboardSettings()
+		{
+			GodModeKey = "Ctrl+Shift+X";
+		}
 	}
 }

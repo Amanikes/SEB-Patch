@@ -898,6 +898,10 @@ namespace SebWindowsConfig
 			checkBoxEnableF11.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyEnableF11];
 			checkBoxEnableF12.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyEnableF12];
 
+			textBoxGodModeKey.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeKey]?.ToString() ?? string.Empty;
+			textBoxGodModeWindowWidth.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowWidth]?.ToString() ?? "200";
+			textBoxGodModeWindowHeight.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowHeight]?.ToString() ?? "200";
+
 			checkBoxShowTime.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyShowTime];
 			checkBoxShowKeyboardLayout.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyShowInputLanguage];
 
@@ -4212,6 +4216,30 @@ namespace SebWindowsConfig
 			checkBoxAllowBrowsingBackForward.Checked = checkBoxEnableAltMouseWheel.Checked;
 		}
 
+
+		// *********************
+		// Group "God Mode"
+		// *********************
+		private void textBoxGodModeKey_TextChanged(object sender, EventArgs e)
+		{
+			SEBSettings.settingsCurrent[SEBSettings.KeyGodModeKey] = textBoxGodModeKey.Text;
+		}
+
+		private void textBoxGodModeWindowWidth_TextChanged(object sender, EventArgs e)
+		{
+			if (int.TryParse(textBoxGodModeWindowWidth.Text, out var width) && width > 0)
+			{
+				SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowWidth] = width;
+			}
+		}
+
+		private void textBoxGodModeWindowHeight_TextChanged(object sender, EventArgs e)
+		{
+			if (int.TryParse(textBoxGodModeWindowHeight.Text, out var height) && height > 0)
+			{
+				SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowHeight] = height;
+			}
+		}
 
 		// *********************
 		// Group "Function Keys"

@@ -99,6 +99,12 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 				case Keys.Browser.Filter.FilterRules:
 					MapFilterRules(settings, value);
 					break;
+				case Keys.Browser.GodModeWindowHeight:
+					MapGodModeWindowHeight(settings, value);
+					break;
+				case Keys.Browser.GodModeWindowWidth:
+					MapGodModeWindowWidth(settings, value);
+					break;
 				case Keys.Browser.HomeButtonMessage:
 					MapHomeButtonMessage(settings, value);
 					break;
@@ -372,6 +378,40 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 			{
 				settings.Browser.BrowserExamKeySalt = salt;
 			}
+		}
+
+		private void MapGodModeWindowHeight(AppSettings settings, object value)
+		{
+			if (TryParsePositiveInt(value, out var height))
+			{
+				settings.Browser.GodModeWindowHeight = height;
+			}
+		}
+
+		private void MapGodModeWindowWidth(AppSettings settings, object value)
+		{
+			if (TryParsePositiveInt(value, out var width))
+			{
+				settings.Browser.GodModeWindowWidth = width;
+			}
+		}
+
+		private static bool TryParsePositiveInt(object value, out int result)
+		{
+			if (value is int intValue && intValue > 0)
+			{
+				result = intValue;
+				return true;
+			}
+
+			if (value is string raw && int.TryParse(raw, out var parsed) && parsed > 0)
+			{
+				result = parsed;
+				return true;
+			}
+
+			result = default;
+			return false;
 		}
 
 		private void MapHomeButtonMessage(AppSettings settings, object value)

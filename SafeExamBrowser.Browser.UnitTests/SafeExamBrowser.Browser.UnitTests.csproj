@@ -286,6 +286,7 @@
     <Compile Include="Filters\RuleFactoryTests.cs" />
     <Compile Include="Filters\Rules\RegexRuleTests.cs" />
     <Compile Include="Filters\Rules\SimplifiedRuleTests.cs" />
+    <Compile Include="GodModeWindowTests.cs" />
     <Compile Include="Handlers\ContextMenuHandlerTests.cs" />
     <Compile Include="Handlers\DialogHandlerTests.cs" />
     <Compile Include="Handlers\DisplayHandlerTests.cs" />

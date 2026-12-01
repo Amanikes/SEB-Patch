@@ -61,6 +61,13 @@ namespace SebWindowsConfig
 			this.checkBoxEnableAltTab = new System.Windows.Forms.CheckBox();
 			this.checkBoxEnableAltF4 = new System.Windows.Forms.CheckBox();
 			this.checkBoxEnableRightMouse = new System.Windows.Forms.CheckBox();
+			this.groupBoxGodMode = new System.Windows.Forms.GroupBox();
+			this.labelGodModeKey = new System.Windows.Forms.Label();
+			this.textBoxGodModeKey = new System.Windows.Forms.TextBox();
+			this.labelGodModeWindowWidth = new System.Windows.Forms.Label();
+			this.textBoxGodModeWindowWidth = new System.Windows.Forms.TextBox();
+			this.labelGodModeWindowHeight = new System.Windows.Forms.Label();
+			this.textBoxGodModeWindowHeight = new System.Windows.Forms.TextBox();
 			this.tabPageRegistry = new System.Windows.Forms.TabPage();
 			this.label1 = new System.Windows.Forms.Label();
 			this.groupBoxInsideSeb = new System.Windows.Forms.GroupBox();
@@ -488,6 +495,7 @@ namespace SebWindowsConfig
 			this.checkBoxEnableInjected = new System.Windows.Forms.CheckBox();
 			this.tabPageHookedKeys.SuspendLayout();
 			this.groupBoxFunctionKeys.SuspendLayout();
+			this.groupBoxGodMode.SuspendLayout();
 			this.groupBoxSpecialKeys.SuspendLayout();
 			this.tabPageRegistry.SuspendLayout();
 			this.groupBoxInsideSeb.SuspendLayout();
@@ -580,6 +588,7 @@ namespace SebWindowsConfig
 			// 
 			this.tabPageHookedKeys.Controls.Add(this.checkBoxHookKeys);
 			this.tabPageHookedKeys.Controls.Add(this.groupBoxFunctionKeys);
+			this.tabPageHookedKeys.Controls.Add(this.groupBoxGodMode);
 			this.tabPageHookedKeys.Controls.Add(this.groupBoxSpecialKeys);
 			this.tabPageHookedKeys.ImageIndex = 10;
 			this.tabPageHookedKeys.Location = new System.Drawing.Point(4, 39);
@@ -630,6 +639,84 @@ namespace SebWindowsConfig
 			this.groupBoxFunctionKeys.Text = "Function Keys";
 			this.toolTip1.SetToolTip(this.groupBoxFunctionKeys, "Enable or block function keys. This doesn\'t have any effect on the SEB exit seque" +
         "nce. Depending on specific keyboards some function keys cannot be blocked.");
+			// 
+			// groupBoxGodMode
+			// 
+			this.groupBoxGodMode.Controls.Add(this.labelGodModeKey);
+			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeKey);
+			this.groupBoxGodMode.Controls.Add(this.labelGodModeWindowWidth);
+			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeWindowWidth);
+			this.groupBoxGodMode.Controls.Add(this.labelGodModeWindowHeight);
+			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeWindowHeight);
+			this.groupBoxGodMode.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.groupBoxGodMode.Location = new System.Drawing.Point(329, 14);
+			this.groupBoxGodMode.Margin = new System.Windows.Forms.Padding(2, 1, 2, 1);
+			this.groupBoxGodMode.Name = "groupBoxGodMode";
+			this.groupBoxGodMode.Padding = new System.Windows.Forms.Padding(2, 1, 2, 1);
+			this.groupBoxGodMode.Size = new System.Drawing.Size(220, 175);
+			this.groupBoxGodMode.TabIndex = 42;
+			this.groupBoxGodMode.TabStop = false;
+			this.groupBoxGodMode.Text = "God Mode";
+			// 
+			// labelGodModeKey
+			// 
+			this.labelGodModeKey.AutoSize = true;
+			this.labelGodModeKey.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.labelGodModeKey.Location = new System.Drawing.Point(8, 25);
+			this.labelGodModeKey.Name = "labelGodModeKey";
+			this.labelGodModeKey.Size = new System.Drawing.Size(80, 13);
+			this.labelGodModeKey.TabIndex = 0;
+			this.labelGodModeKey.Text = "Shortcut Key:";
+			// 
+			// textBoxGodModeKey
+			// 
+			this.textBoxGodModeKey.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.textBoxGodModeKey.Location = new System.Drawing.Point(10, 42);
+			this.textBoxGodModeKey.Name = "textBoxGodModeKey";
+			this.textBoxGodModeKey.Size = new System.Drawing.Size(195, 20);
+			this.textBoxGodModeKey.TabIndex = 1;
+			this.toolTip1.SetToolTip(this.textBoxGodModeKey, "Key or shortcut combination to toggle God Mode (e.g. Ctrl+Shift+X, Ctrl+Alt+G, F9). Leave empty or set to None to disable.");
+			this.textBoxGodModeKey.TextChanged += new System.EventHandler(this.textBoxGodModeKey_TextChanged);
+			// 
+			// labelGodModeWindowWidth
+			// 
+			this.labelGodModeWindowWidth.AutoSize = true;
+			this.labelGodModeWindowWidth.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.labelGodModeWindowWidth.Location = new System.Drawing.Point(8, 76);
+			this.labelGodModeWindowWidth.Name = "labelGodModeWindowWidth";
+			this.labelGodModeWindowWidth.Size = new System.Drawing.Size(90, 13);
+			this.labelGodModeWindowWidth.TabIndex = 2;
+			this.labelGodModeWindowWidth.Text = "Window Width:";
+			// 
+			// textBoxGodModeWindowWidth
+			// 
+			this.textBoxGodModeWindowWidth.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.textBoxGodModeWindowWidth.Location = new System.Drawing.Point(10, 93);
+			this.textBoxGodModeWindowWidth.Name = "textBoxGodModeWindowWidth";
+			this.textBoxGodModeWindowWidth.Size = new System.Drawing.Size(195, 20);
+			this.textBoxGodModeWindowWidth.TabIndex = 3;
+			this.toolTip1.SetToolTip(this.textBoxGodModeWindowWidth, "Width of the God Mode window in pixels.");
+			this.textBoxGodModeWindowWidth.TextChanged += new System.EventHandler(this.textBoxGodModeWindowWidth_TextChanged);
+			// 
+			// labelGodModeWindowHeight
+			// 
+			this.labelGodModeWindowHeight.AutoSize = true;
+			this.labelGodModeWindowHeight.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.labelGodModeWindowHeight.Location = new System.Drawing.Point(8, 124);
+			this.labelGodModeWindowHeight.Name = "labelGodModeWindowHeight";
+			this.labelGodModeWindowHeight.Size = new System.Drawing.Size(94, 13);
+			this.labelGodModeWindowHeight.TabIndex = 4;
+			this.labelGodModeWindowHeight.Text = "Window Height:";
+			// 
+			// textBoxGodModeWindowHeight
+			// 
+			this.textBoxGodModeWindowHeight.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.textBoxGodModeWindowHeight.Location = new System.Drawing.Point(10, 141);
+			this.textBoxGodModeWindowHeight.Name = "textBoxGodModeWindowHeight";
+			this.textBoxGodModeWindowHeight.Size = new System.Drawing.Size(195, 20);
+			this.textBoxGodModeWindowHeight.TabIndex = 5;
+			this.toolTip1.SetToolTip(this.textBoxGodModeWindowHeight, "Height of the God Mode window in pixels.");
+			this.textBoxGodModeWindowHeight.TextChanged += new System.EventHandler(this.textBoxGodModeWindowHeight_TextChanged);
 			// 
 			// checkBoxEnableF1
 			// 
@@ -6336,6 +6423,8 @@ namespace SebWindowsConfig
 			this.tabPageHookedKeys.PerformLayout();
 			this.groupBoxFunctionKeys.ResumeLayout(false);
 			this.groupBoxFunctionKeys.PerformLayout();
+			this.groupBoxGodMode.ResumeLayout(false);
+			this.groupBoxGodMode.PerformLayout();
 			this.groupBoxSpecialKeys.ResumeLayout(false);
 			this.groupBoxSpecialKeys.PerformLayout();
 			this.tabPageRegistry.ResumeLayout(false);
@@ -6456,6 +6545,13 @@ namespace SebWindowsConfig
         private System.Windows.Forms.TabPage tabPageHookedKeys;
         private System.Windows.Forms.CheckBox checkBoxHookKeys;
         private System.Windows.Forms.GroupBox groupBoxFunctionKeys;
+        private System.Windows.Forms.GroupBox groupBoxGodMode;
+        private System.Windows.Forms.Label labelGodModeKey;
+        private System.Windows.Forms.TextBox textBoxGodModeKey;
+        private System.Windows.Forms.Label labelGodModeWindowWidth;
+        private System.Windows.Forms.TextBox textBoxGodModeWindowWidth;
+        private System.Windows.Forms.Label labelGodModeWindowHeight;
+        private System.Windows.Forms.TextBox textBoxGodModeWindowHeight;
         private System.Windows.Forms.CheckBox checkBoxEnableF1;
         private System.Windows.Forms.CheckBox checkBoxEnableF2;
         private System.Windows.Forms.CheckBox checkBoxEnableF12;

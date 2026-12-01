@@ -430,6 +430,9 @@ namespace SebWindowsConfig
 		public const String KeyEnableRightMouse = "enableRightMouse";
 		public const String KeyEnableAltMouseWheel = "enableAltMouseWheel";
 		public const String KeyEnableInjected = "enableInjected";
+		public const String KeyGodModeKey = "godModeKey";
+		public const String KeyGodModeWindowHeight = "godModeWindowHeight";
+		public const String KeyGodModeWindowWidth = "godModeWindowWidth";
 
 		// Group "Function Keys"
 		public const String KeyEnableF1 = "enableF1";
@@ -1083,6 +1086,9 @@ namespace SebWindowsConfig
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnablePrintScreen, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableAltMouseWheel, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableInjected, false);
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeKey, "Ctrl+Shift+X");
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeWindowHeight, 200);
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeWindowWidth, 200);
 
 			// Default settings for group "Function Keys"
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableF1, true);

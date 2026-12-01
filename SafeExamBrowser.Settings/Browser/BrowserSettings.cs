@@ -129,6 +129,16 @@ namespace SafeExamBrowser.Settings.Browser
 		public FilterSettings Filter { get; set; }
 
 		/// <summary>
+		/// Defines the height of the God mode window in pixels.
+		/// </summary>
+		public int GodModeWindowHeight { get; set; }
+
+		/// <summary>
+		/// Defines the width of the God mode window in pixels.
+		/// </summary>
+		public int GodModeWindowWidth { get; set; }
+
+		/// <summary>
 		/// An optional custom message shown before navigating home.
 		/// </summary>
 		public string HomeNavigationMessage { get; set; }
@@ -232,6 +242,8 @@ namespace SafeExamBrowser.Settings.Browser
 		{
 			AdditionalWindow = new WindowSettings();
 			Filter = new FilterSettings();
+			GodModeWindowHeight = 200;
+			GodModeWindowWidth = 200;
 			MainWindow = new WindowSettings();
 			Proxy = new ProxySettings();
 		}
