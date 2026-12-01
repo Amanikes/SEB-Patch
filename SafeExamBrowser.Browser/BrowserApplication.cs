@@ -12,6 +12,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Windows.Forms;
 using CefSharp;
 using CefSharp.WinForms;
 using SafeExamBrowser.Applications.Contracts.Events;
@@ -39,6 +40,7 @@ namespace SafeExamBrowser.Browser
 	{
 		private int windowIdCounter = default;
 
+		private GodModeWindow godModeWindow;
 		private readonly AppConfig appConfig;
 		private readonly Clipboard clipboard;
 		private readonly IFileSystemDialog fileSystemDialog;
@@ -135,9 +137,30 @@ namespace SafeExamBrowser.Browser
 			CreateNewWindow();
 		}
 
+		public void ToggleGodModeWindow()
+		{
+			if (godModeWindow != default && !godModeWindow.IsDisposed)
+			{
+				CloseGodModeWindow();
+			}
+			else
+			{
+				logger.Info("Opening God mode window...");
+
+				godModeWindow = new GodModeWindow(logger.CloneFor(nameof(GodModeWindow)));
+				godModeWindow.FormClosed += GodModeWindow_FormClosed;
+				godModeWindow.Show();
+				nativeMethods.ActivateWindow(godModeWindow.Handle);
+
+				logger.Info("Successfully opened God mode window.");
+			}
+		}
+
 		public void Terminate()
 		{
 			logger.Info("Initiating termination...");
+
+			CloseGodModeWindow();
 
 			AwaitReady();
 
@@ -164,6 +187,25 @@ namespace SafeExamBrowser.Browser
 			// when it can't finish handling its events (like ChromiumWebBrowser.LoadError).
 
 			Thread.Sleep(500);
+		}
+
+		private void CloseGodModeWindow()
+		{
+			if (godModeWindow != default)
+			{
+				logger.Info("Closing God mode window...");
+
+				godModeWindow.FormClosed -= GodModeWindow_FormClosed;
+				godModeWindow.Close();
+				godModeWindow = default;
+
+				logger.Info("Successfully closed God mode window.");
+			}
+		}
+
+		private void GodModeWindow_FormClosed(object sender, FormClosedEventArgs args)
+		{
+			godModeWindow = default;
 		}
 
 		private void CreateNewWindow(PopupRequestedEventArgs args = default)

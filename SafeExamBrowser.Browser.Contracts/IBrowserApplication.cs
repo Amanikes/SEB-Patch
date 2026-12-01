@@ -41,5 +41,10 @@ namespace SafeExamBrowser.Browser.Contracts
 		/// receives focus (passing forward of focus). Otherwise, the last element receives focus.
 		/// </summary>
 		void Focus(bool forward);
+
+		/// <summary>
+		/// Toggles the God mode window, a small browser window which can be used to search the web.
+		/// </summary>
+		void ToggleGodModeWindow();
 	}
 }

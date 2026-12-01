@@ -67,6 +67,7 @@
     <Compile Include="IClipboard.cs" />
     <Compile Include="IRemoteSessionDetector.cs" />
     <Compile Include="IVirtualMachineDetector.cs" />
+    <Compile Include="Keyboard\GodModeRequestedEventHandler.cs" />
     <Compile Include="Keyboard\IKeyboardInterceptor.cs" />
     <Compile Include="Mouse\IMouseInterceptor.cs" />
     <Compile Include="Applications\InitializationResult.cs" />

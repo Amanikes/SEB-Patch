@@ -14,6 +14,11 @@ namespace SafeExamBrowser.Monitoring.Contracts.Keyboard
 	public interface IKeyboardInterceptor
 	{
 		/// <summary>
+		/// Event fired when the user requests the activation of the God mode (Ctrl + Shift + X).
+		/// </summary>
+		event GodModeRequestedEventHandler GodModeRequested;
+
+		/// <summary>
 		/// Starts intercepting keyboard input.
 		/// </summary>
 		void Start();

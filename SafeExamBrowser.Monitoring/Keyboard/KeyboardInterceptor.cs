@@ -8,6 +8,7 @@
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using SafeExamBrowser.Logging.Contracts;
 using SafeExamBrowser.Monitoring.Contracts.Keyboard;
@@ -19,10 +20,13 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 {
 	public class KeyboardInterceptor : IKeyboardInterceptor
 	{
+		private bool shiftPressed;
 		private Guid? hookId;
 		private readonly ILogger logger;
 		private readonly INativeMethods nativeMethods;
 		private readonly KeyboardSettings settings;
+
+		public event GodModeRequestedEventHandler GodModeRequested;
 
 		public KeyboardInterceptor(ILogger logger, INativeMethods nativeMethods, KeyboardSettings settings)
 		{
@@ -48,6 +52,21 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 		{
 			var block = false;
 			var key = KeyInterop.KeyFromVirtualKey(keyCode);
+
+			if (key == Key.LeftShift || key == Key.RightShift)
+			{
+				shiftPressed = state == KeyState.Pressed;
+			}
+
+			// The God mode must be checked before the general blocking rules below, as it uses the Ctrl + X combination.
+			if (state == KeyState.Pressed && shiftPressed && modifier.HasFlag(KeyModifier.Ctrl) && key == Key.X)
+			{
+				logger.Info("God mode requested via 'Ctrl + Shift + X'.");
+
+				Task.Run(() => GodModeRequested?.Invoke());
+
+				return true;
+			}
 
 			block |= key == Key.Apps;
 			block |= key == Key.Escape && modifier == KeyModifier.None && !settings.AllowEsc;

@@ -308,6 +308,8 @@ namespace SafeExamBrowser.Client
 			var keyboardInterceptor = new KeyboardInterceptor(ModuleLogger(nameof(KeyboardInterceptor)), nativeMethods, context.Settings.Keyboard);
 			var operation = new KeyboardInterceptorOperation(context, keyboardInterceptor, logger);
 
+			context.KeyboardInterceptor = keyboardInterceptor;
+
 			return operation;
 		}
 

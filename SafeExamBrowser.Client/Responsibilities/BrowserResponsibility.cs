@@ -10,6 +10,7 @@ using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Windows;
 using SafeExamBrowser.Browser.Contracts;
 using SafeExamBrowser.Browser.Contracts.Events;
 using SafeExamBrowser.Client.Contracts;
@@ -83,6 +84,11 @@ namespace SafeExamBrowser.Client.Responsibilities
 				Browser.TerminationRequested -= Browser_TerminationRequested;
 				Browser.UserIdentifierDetected -= Browser_UserIdentifierDetected;
 			}
+
+			if (Context.KeyboardInterceptor != default)
+			{
+				Context.KeyboardInterceptor.GodModeRequested -= KeyboardInterceptor_GodModeRequested;
+			}
 		}
 
 		private void RegisterEvents()
@@ -91,6 +97,22 @@ namespace SafeExamBrowser.Client.Responsibilities
 			Browser.LoseFocusRequested += Browser_LoseFocusRequested;
 			Browser.TerminationRequested += Browser_TerminationRequested;
 			Browser.UserIdentifierDetected += Browser_UserIdentifierDetected;
+
+			if (Context.KeyboardInterceptor != default)
+			{
+				Context.KeyboardInterceptor.GodModeRequested += KeyboardInterceptor_GodModeRequested;
+			}
+		}
+
+		private void KeyboardInterceptor_GodModeRequested()
+		{
+			Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+			{
+				if (Browser != default)
+				{
+					Browser.ToggleGodModeWindow();
+				}
+			}));
 		}
 
 		private void Browser_ConfigurationDownloadRequested(string fileName, DownloadEventArgs args)

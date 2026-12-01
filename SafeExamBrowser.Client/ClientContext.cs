@@ -17,6 +17,7 @@ using SafeExamBrowser.Configuration.Contracts;
 using SafeExamBrowser.Configuration.Contracts.Cryptography;
 using SafeExamBrowser.Configuration.Contracts.Integrity;
 using SafeExamBrowser.Core.Contracts.ResponsibilityModel;
+using SafeExamBrowser.Monitoring.Contracts.Keyboard;
 using SafeExamBrowser.Proctoring.Contracts;
 using SafeExamBrowser.Server.Contracts;
 using SafeExamBrowser.Settings;
@@ -66,6 +67,11 @@ namespace SafeExamBrowser.Client
 		/// The integrity module.
 		/// </summary>
 		internal IIntegrityModule IntegrityModule { get; set; }
+
+		/// <summary>
+		/// The keyboard interceptor.
+		/// </summary>
+		internal IKeyboardInterceptor KeyboardInterceptor { get; set; }
 
 		/// <summary>
 		/// The currently active lock screen, or <c>default</c> if no lock screen is active.
