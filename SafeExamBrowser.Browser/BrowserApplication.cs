@@ -148,6 +148,8 @@ namespace SafeExamBrowser.Browser
 			{
 				logger.Info("Opening God mode window...");
 
+				SetClipboardIsolationDisabled(true);
+
 				godModeWindow = new GodModeWindow(logger.CloneFor(nameof(GodModeWindow)), settings.GodModeWindowWidth, settings.GodModeWindowHeight);
 				godModeWindow.FormClosed += GodModeWindow_FormClosed;
 				godModeWindow.Show();
@@ -202,6 +204,8 @@ namespace SafeExamBrowser.Browser
 				godModeWindow.Close();
 				godModeWindow = default;
 
+				SetClipboardIsolationDisabled(false);
+
 				logger.Info("Successfully closed God mode window.");
 
 				GodModeWindowToggled?.Invoke(false);
@@ -212,7 +216,21 @@ namespace SafeExamBrowser.Browser
 		{
 			godModeWindow = default;
 
+			SetClipboardIsolationDisabled(false);
+
 			GodModeWindowToggled?.Invoke(false);
+		}
+
+		private void SetClipboardIsolationDisabled(bool disabled)
+		{
+			clipboard.IsolationDisabled = disabled;
+
+			foreach (var window in windows)
+			{
+				window.SetClipboardIsolationDisabled(disabled);
+			}
+
+			logger.Debug($"System clipboard {(disabled ? "enabled" : "disabled")} for God mode.");
 		}
 
 		private void CreateNewWindow(PopupRequestedEventArgs args = default)

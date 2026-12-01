@@ -22,6 +22,8 @@ namespace SafeExamBrowser.Browser
 
 		internal string Content { get; private set; }
 
+		internal bool IsolationDisabled { get; set; }
+
 		internal event ClipboardChangedEventHandler Changed;
 
 		internal Clipboard(ILogger logger, BrowserSettings settings)

@@ -58,6 +58,11 @@ namespace SafeExamBrowser.Browser.Handlers
 			{
 				frame.ExecuteJavaScriptAsync(clipboardScript);
 
+				if (clipboard.IsolationDisabled)
+				{
+					frame.ExecuteJavaScriptAsync("SafeExamBrowser.clipboard.isolationDisabled = true;");
+				}
+
 				if (clipboard.Content != default)
 				{
 					frame.ExecuteJavaScriptAsync($"SafeExamBrowser.clipboard.update('', '{clipboard.Content}');");

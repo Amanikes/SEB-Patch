@@ -140,6 +140,11 @@ namespace SafeExamBrowser.Browser
 			Control.Destroy();
 		}
 
+		internal void SetClipboardIsolationDisabled(bool disabled)
+		{
+			(Control as BrowserControl)?.SetClipboardIsolationDisabled(disabled);
+		}
+
 		internal void Focus(bool forward)
 		{
 			if (forward)

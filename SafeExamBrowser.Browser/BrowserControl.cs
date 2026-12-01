@@ -114,6 +114,25 @@ namespace SafeExamBrowser.Browser
 			control.Find(term, forward, caseSensitive, !isInitial);
 		}
 
+		internal void SetClipboardIsolationDisabled(bool disabled)
+		{
+			var script = disabled
+				? "if (typeof SafeExamBrowser !== 'undefined' && SafeExamBrowser.clipboard) { SafeExamBrowser.clipboard.isolationDisabled = true; }"
+				: "if (typeof SafeExamBrowser !== 'undefined' && SafeExamBrowser.clipboard) { SafeExamBrowser.clipboard.isolationDisabled = false; }";
+
+			try
+			{
+				foreach (var frame in control.BrowserCore?.GetAllFrames() ?? Enumerable.Empty<IFrame>())
+				{
+					frame.ExecuteJavaScriptAsync(script);
+				}
+			}
+			catch (Exception e)
+			{
+				logger.Error("Failed to update clipboard isolation!", e);
+			}
+		}
+
 		public void Initialize()
 		{
 			clipboard.Changed += Clipboard_Changed;

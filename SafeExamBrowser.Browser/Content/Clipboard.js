@@ -11,6 +11,7 @@
 if (typeof SafeExamBrowser.clipboard === 'undefined') {
 	SafeExamBrowser.clipboard = {
 		id: crypto.randomUUID(),
+		isolationDisabled: false,
 		ranges: [],
 		text: "",
 
@@ -160,6 +161,10 @@ if (typeof pasteContent === 'undefined') {
 
 if (typeof onCopy === 'undefined') {
 	function onCopy(e) {
+		if (SafeExamBrowser.clipboard.isolationDisabled) {
+			return;
+		}
+
 		try {
 			SafeExamBrowser.clipboard.clear();
 
@@ -178,6 +183,10 @@ if (typeof onCopy === 'undefined') {
 
 if (typeof onCut === 'undefined') {
 	function onCut(e) {
+		if (SafeExamBrowser.clipboard.isolationDisabled) {
+			return;
+		}
+
 		try {
 			SafeExamBrowser.clipboard.clear();
 
@@ -198,6 +207,10 @@ if (typeof onCut === 'undefined') {
 
 if (typeof onPaste === 'undefined') {
 	function onPaste(e) {
+		if (SafeExamBrowser.clipboard.isolationDisabled) {
+			return;
+		}
+
 		try {
 			pasteContent(e);
 		} finally {
