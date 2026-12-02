@@ -129,6 +129,11 @@ namespace SafeExamBrowser.Client
 		/// </summary>
 		internal IUserInterfaceFactory UserInterfaceFactory { get; set; }
 
+		/// <summary>
+		/// The window guard.
+		/// </summary>
+		internal IWindowGuard WindowGuard { get; set; }
+
 		internal ClientContext()
 		{
 			Activators = new List<IActivator>();

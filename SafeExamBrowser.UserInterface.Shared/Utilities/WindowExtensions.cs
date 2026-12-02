@@ -21,6 +21,7 @@ namespace SafeExamBrowser.UserInterface.Shared.Utilities
 		private const uint MF_GRAYED = 0x1;
 		private const uint SC_CLOSE = 0xF060;
 		private const uint SWP_SHOWWINDOW = 0x40;
+		private const uint WDA_NONE = 0x0;
 		private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
 		private const int WS_SYSMENU = 0x80000;
 
@@ -48,11 +49,18 @@ namespace SafeExamBrowser.UserInterface.Shared.Utilities
 			}
 		}
 
+		public static bool AllowCapture(this Window window)
+		{
+			var helper = new WindowInteropHelper(window);
+
+			return helper.Handle != IntPtr.Zero && SetWindowDisplayAffinity(helper.Handle, WDA_NONE);
+		}
+
 		public static bool ExcludeFromCapture(this Window window)
 		{
 			var helper = new WindowInteropHelper(window);
 
-			return SetWindowDisplayAffinity(helper.Handle, WDA_EXCLUDEFROMCAPTURE);
+			return helper.Handle != IntPtr.Zero && SetWindowDisplayAffinity(helper.Handle, WDA_EXCLUDEFROMCAPTURE);
 		}
 
 		public static void ExecuteWithAccess(this Window window, Action action)

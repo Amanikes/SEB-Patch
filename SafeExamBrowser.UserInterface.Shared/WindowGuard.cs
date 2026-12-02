@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using SafeExamBrowser.Logging.Contracts;
@@ -19,13 +20,16 @@ namespace SafeExamBrowser.UserInterface.Shared
 	public class WindowGuard : IWindowGuard
 	{
 		private readonly ConcurrentStack<Window> cache;
+		private readonly List<WeakReference<Window>> guarded;
 		private readonly ILogger logger;
 
 		private bool? active;
+		private bool godModeActive;
 
 		public WindowGuard(ILogger logger)
 		{
 			this.cache = new ConcurrentStack<Window>();
+			this.guarded = new List<WeakReference<Window>>();
 			this.logger = logger;
 		}
 
@@ -46,6 +50,11 @@ namespace SafeExamBrowser.UserInterface.Shared
 		{
 			active = false;
 			cache.Clear();
+
+			lock (guarded)
+			{
+				guarded.Clear();
+			}
 		}
 
 		public void Register(object @object)
@@ -60,8 +69,35 @@ namespace SafeExamBrowser.UserInterface.Shared
 			}
 		}
 
+		public void SetGodModeActive(bool active)
+		{
+			godModeActive = active;
+
+			if (this.active == true)
+			{
+				foreach (var window in SnapshotGuardedWindows())
+				{
+					if (active)
+					{
+						Unguard(window);
+					}
+					else
+					{
+						Guard(window);
+					}
+				}
+			}
+		}
+
 		private void Guard(Window window)
 		{
+			TrackWindow(window);
+
+			if (godModeActive)
+			{
+				return;
+			}
+
 			window.ExecuteWithAccess(() =>
 			{
 				var info = $"{window.GetType().Name}";
@@ -84,6 +120,68 @@ namespace SafeExamBrowser.UserInterface.Shared
 					logger.Error($"Failed to guard window '{info}'!", e);
 				}
 			});
+		}
+
+		private void Unguard(Window window)
+		{
+			window.ExecuteWithAccess(() =>
+			{
+				var info = $"{window.GetType().Name}";
+
+				try
+				{
+					if (window.AllowCapture())
+					{
+						logger.Debug($"Temporarily allowed capture for window '{info}' while God mode is active.");
+					}
+				}
+				catch (Exception e)
+				{
+					logger.Error($"Failed to allow capture for window '{info}'!", e);
+				}
+			});
+		}
+
+		private List<Window> SnapshotGuardedWindows()
+		{
+			var windows = new List<Window>();
+
+			lock (guarded)
+			{
+				for (var i = guarded.Count - 1; i >= 0; i--)
+				{
+					if (guarded[i].TryGetTarget(out var window))
+					{
+						windows.Add(window);
+					}
+					else
+					{
+						guarded.RemoveAt(i);
+					}
+				}
+			}
+
+			return windows;
+		}
+
+		private void TrackWindow(Window window)
+		{
+			lock (guarded)
+			{
+				for (var i = guarded.Count - 1; i >= 0; i--)
+				{
+					if (!guarded[i].TryGetTarget(out var existing))
+					{
+						guarded.RemoveAt(i);
+					}
+					else if (ReferenceEquals(existing, window))
+					{
+						return;
+					}
+				}
+
+				guarded.Add(new WeakReference<Window>(window));
+			}
 		}
 
 		private void Triage(Window window)

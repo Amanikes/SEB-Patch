@@ -128,6 +128,11 @@ namespace SafeExamBrowser.Client.Responsibilities
 			{
 				Context.Clipboard.SetGodModeActive(isOpen);
 			}
+
+			if (Context.WindowGuard != default)
+			{
+				Context.WindowGuard.SetGodModeActive(isOpen);
+			}
 		}
 
 		private void Browser_ConfigurationDownloadRequested(string fileName, DownloadEventArgs args)

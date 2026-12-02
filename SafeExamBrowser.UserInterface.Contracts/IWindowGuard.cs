@@ -28,5 +28,10 @@ namespace SafeExamBrowser.UserInterface.Contracts
 		/// </summary>
 		/// <exception cref="System.ArgumentException">In case the given object is not an application window.</exception>
 		void Register(object window);
+
+		/// <summary>
+		/// Suspends or resumes capture exclusion while God mode is active.
+		/// </summary>
+		void SetGodModeActive(bool active);
 	}
 }

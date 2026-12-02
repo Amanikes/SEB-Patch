@@ -139,6 +139,7 @@ namespace SafeExamBrowser.Client
 			context.Responsibilities = responsibilities;
 			context.Runtime = runtimeProxy;
 			context.UserInterfaceFactory = uiFactory;
+			context.WindowGuard = windowGuard;
 
 			ClientController = new ClientController(context, logger, operations, responsibilities, runtimeProxy, splashScreen);
 		}
