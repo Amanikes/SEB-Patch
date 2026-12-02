@@ -39,7 +39,7 @@ namespace SafeExamBrowser.Browser
 			this.logger = logger;
 
 			Size = ResolveSize(width, height);
-			FormBorderStyle = FormBorderStyle.FixedToolWindow;
+			FormBorderStyle = FormBorderStyle.SizableToolWindow;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			ShowInTaskbar = false;
