@@ -8,13 +8,16 @@
 
 using System;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Net;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Windows.Forms;
 using CefSharp;
 using CefSharp.WinForms;
 using SafeExamBrowser.Browser.Handlers;
 using SafeExamBrowser.Logging.Contracts;
+using Timer = System.Windows.Forms.Timer;
 
 namespace SafeExamBrowser.Browser
 {
@@ -39,11 +42,14 @@ namespace SafeExamBrowser.Browser
 		private readonly KeyboardHandler keyboardHandler;
 		private readonly ILogger logger;
 		private readonly Timer opacityTimer;
+		private readonly Button screenshotButton;
+		private readonly Timer screenshotFeedbackTimer;
 		private readonly ToolTip toolTip;
 		private readonly Button zoomInButton;
 		private readonly Button zoomOutButton;
 		private readonly Button zoomResetButton;
 
+		private bool isCapturingScreenshot;
 		private double zoomLevel;
 
 		internal GodModeWindow(ILogger logger, int width = DEFAULT_WINDOW_SIZE, int height = DEFAULT_WINDOW_SIZE)
@@ -63,16 +69,20 @@ namespace SafeExamBrowser.Browser
 			input = new TextBox { Dock = DockStyle.Fill };
 			input.KeyDown += Input_KeyDown;
 
-			zoomInButton = CreateZoomButton("+", 24);
+			screenshotButton = CreateToolbarButton("Snip", 36);
+			screenshotButton.Click += (o, e) => TakeScreenshot();
+
+			zoomInButton = CreateToolbarButton("+", 24);
 			zoomInButton.Click += (o, e) => ZoomIn();
 
-			zoomResetButton = CreateZoomButton("100%", 42);
+			zoomResetButton = CreateToolbarButton("100%", 40);
 			zoomResetButton.Click += (o, e) => ZoomReset();
 
-			zoomOutButton = CreateZoomButton("-", 24);
+			zoomOutButton = CreateToolbarButton("-", 24);
 			zoomOutButton.Click += (o, e) => ZoomOut();
 
 			toolTip = new ToolTip();
+			toolTip.SetToolTip(screenshotButton, "Take Screenshot & Copy (Ctrl+Shift+S)");
 			toolTip.SetToolTip(zoomInButton, "Zoom In (Ctrl++)");
 			toolTip.SetToolTip(zoomResetButton, "Reset Zoom (Ctrl+0)");
 			toolTip.SetToolTip(zoomOutButton, "Zoom Out (Ctrl+-)");
@@ -82,8 +92,10 @@ namespace SafeExamBrowser.Browser
 			topPanel.Controls.Add(zoomOutButton);
 			topPanel.Controls.Add(zoomResetButton);
 			topPanel.Controls.Add(zoomInButton);
+			topPanel.Controls.Add(screenshotButton);
 
 			keyboardHandler = new KeyboardHandler();
+			keyboardHandler.ScreenshotRequested += () => InvokeOnUiThread(TakeScreenshot);
 			keyboardHandler.ZoomInRequested += () => InvokeOnUiThread(ZoomIn);
 			keyboardHandler.ZoomOutRequested += () => InvokeOnUiThread(ZoomOut);
 			keyboardHandler.ZoomResetRequested += () => InvokeOnUiThread(ZoomReset);
@@ -97,6 +109,13 @@ namespace SafeExamBrowser.Browser
 
 			opacityTimer = new Timer { Interval = 100 };
 			opacityTimer.Tick += OpacityTimer_Tick;
+
+			screenshotFeedbackTimer = new Timer { Interval = 1200 };
+			screenshotFeedbackTimer.Tick += (o, e) =>
+			{
+				screenshotFeedbackTimer.Stop();
+				screenshotButton.Text = "Snip";
+			};
 
 			Controls.Add(browser);
 			Controls.Add(topPanel);
@@ -171,6 +190,8 @@ namespace SafeExamBrowser.Browser
 		{
 			opacityTimer.Stop();
 			opacityTimer.Dispose();
+			screenshotFeedbackTimer.Stop();
+			screenshotFeedbackTimer.Dispose();
 			toolTip.Dispose();
 
 			base.OnFormClosed(e);
@@ -194,7 +215,7 @@ namespace SafeExamBrowser.Browser
 				return true;
 			}
 
-			if (!browser.ContainsFocus && TryHandleZoomShortcut(keyData))
+			if (!browser.ContainsFocus && TryHandleShortcut(keyData))
 			{
 				return true;
 			}
@@ -202,7 +223,7 @@ namespace SafeExamBrowser.Browser
 			return base.ProcessCmdKey(ref msg, keyData);
 		}
 
-		private static Button CreateZoomButton(string text, int width)
+		private static Button CreateToolbarButton(string text, int width)
 		{
 			return new Button
 			{
@@ -214,10 +235,13 @@ namespace SafeExamBrowser.Browser
 			};
 		}
 
-		private bool TryHandleZoomShortcut(Keys keyData)
+		private bool TryHandleShortcut(Keys keyData)
 		{
 			switch (keyData)
 			{
+				case Keys.Control | Keys.Shift | Keys.S:
+					TakeScreenshot();
+					return true;
 				case Keys.Control | Keys.Add:
 				case Keys.Control | Keys.Oemplus:
 				case Keys.Control | Keys.Shift | Keys.Oemplus:
@@ -341,6 +365,70 @@ namespace SafeExamBrowser.Browser
 			zoomResetButton.Text = $"{percentage}%";
 			zoomInButton.Enabled = percentage < MAX_ZOOM_PERCENTAGE;
 			zoomOutButton.Enabled = percentage > MIN_ZOOM_PERCENTAGE;
+		}
+
+		private void TakeScreenshot()
+		{
+			if (isCapturingScreenshot || IsDisposed)
+			{
+				return;
+			}
+
+			isCapturingScreenshot = true;
+			opacityTimer.Stop();
+
+			try
+			{
+				Visible = false;
+				Application.DoEvents();
+				Thread.Sleep(150);
+
+				var bounds = SystemInformation.VirtualScreen;
+
+				using (var screenCapture = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppArgb))
+				{
+					using (var graphics = Graphics.FromImage(screenCapture))
+					{
+						graphics.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size, CopyPixelOperation.SourceCopy);
+					}
+
+					using (var overlay = new ScreenshotOverlayForm(screenCapture, bounds))
+					{
+						if (overlay.ShowDialog() == DialogResult.OK && overlay.SelectedRegion.Width > 0 && overlay.SelectedRegion.Height > 0)
+						{
+							using (var cropped = screenCapture.Clone(overlay.SelectedRegion, screenCapture.PixelFormat))
+							{
+								System.Windows.Forms.Clipboard.SetImage(cropped);
+							}
+
+							logger.Info($"Captured screenshot ({overlay.SelectedRegion.Width}x{overlay.SelectedRegion.Height}) to clipboard.");
+							ShowScreenshotCopiedFeedback();
+						}
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				logger.Error("Failed to capture screenshot!", e);
+			}
+			finally
+			{
+				if (!IsDisposed)
+				{
+					Visible = true;
+					opacityTimer.Start();
+					Activate();
+				}
+
+				isCapturingScreenshot = false;
+			}
+		}
+
+		private void ShowScreenshotCopiedFeedback()
+		{
+			screenshotFeedbackTimer.Stop();
+			screenshotButton.Text = "OK";
+			screenshotFeedbackTimer.Start();
 		}
 	}
 }

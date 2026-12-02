@@ -18,6 +18,7 @@ namespace SafeExamBrowser.Browser.Handlers
 		internal event ActionRequestedEventHandler FindRequested;
 		internal event ActionRequestedEventHandler HomeNavigationRequested;
 		internal event ActionRequestedEventHandler ReloadRequested;
+		internal event ActionRequestedEventHandler ScreenshotRequested;
 		internal event ActionRequestedEventHandler ZoomInRequested;
 		internal event ActionRequestedEventHandler ZoomOutRequested;
 		internal event ActionRequestedEventHandler ZoomResetRequested;
@@ -46,6 +47,11 @@ namespace SafeExamBrowser.Browser.Handlers
 				if (ctrl && keyCode == (int) Keys.L)
 				{
 					FocusAddressBarRequested?.Invoke();
+				}
+
+				if (ctrl && shift && keyCode == (int) Keys.S)
+				{
+					ScreenshotRequested?.Invoke();
 				}
 
 				if ((ctrl && keyCode == (int) Keys.Add) || (ctrl && keyCode == (int) Keys.Oemplus) || (ctrl && shift && keyCode == (int) Keys.D1))

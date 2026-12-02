@@ -87,6 +87,7 @@
     <Compile Include="BrowserApplication.cs" />
     <Compile Include="BrowserWindow.cs" />
     <Compile Include="GodModeWindow.cs" />
+    <Compile Include="ScreenshotOverlayForm.cs" />
     <Compile Include="Clipboard.cs" />
     <Compile Include="Events\ClipboardChangedEventHandler.cs" />
     <Compile Include="Events\DialogRequestedEventArgs.cs" />
