@@ -11,7 +11,9 @@ using System.Drawing;
 using System.Net;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using CefSharp;
 using CefSharp.WinForms;
+using SafeExamBrowser.Browser.Handlers;
 using SafeExamBrowser.Logging.Contracts;
 
 namespace SafeExamBrowser.Browser
@@ -24,6 +26,9 @@ namespace SafeExamBrowser.Browser
 		private const int DEFAULT_WINDOW_SIZE = 200;
 		private const double INACTIVE_OPACITY = 0.3;
 		private const string GOOGLE_SEARCH_URL = "https://www.google.com/search?q=";
+		private const int MAX_ZOOM_PERCENTAGE = 300;
+		private const int MIN_ZOOM_PERCENTAGE = 25;
+		private const double ZOOM_FACTOR = 0.2;
 
 		private static readonly Regex UrlPattern = new Regex(
 			@"^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?::[0-9]{1,5})?(?:[/?#].*)?$",
@@ -31,8 +36,15 @@ namespace SafeExamBrowser.Browser
 
 		private readonly ChromiumWebBrowser browser;
 		private readonly TextBox input;
+		private readonly KeyboardHandler keyboardHandler;
 		private readonly ILogger logger;
 		private readonly Timer opacityTimer;
+		private readonly ToolTip toolTip;
+		private readonly Button zoomInButton;
+		private readonly Button zoomOutButton;
+		private readonly Button zoomResetButton;
+
+		private double zoomLevel;
 
 		internal GodModeWindow(ILogger logger, int width = DEFAULT_WINDOW_SIZE, int height = DEFAULT_WINDOW_SIZE)
 		{
@@ -48,16 +60,53 @@ namespace SafeExamBrowser.Browser
 			TopMost = true;
 			Opacity = INACTIVE_OPACITY;
 
-			input = new TextBox { Dock = DockStyle.Top };
+			input = new TextBox { Dock = DockStyle.Fill };
 			input.KeyDown += Input_KeyDown;
 
-			browser = new ChromiumWebBrowser("about:blank") { Dock = DockStyle.Fill };
+			zoomInButton = CreateZoomButton("+", 24);
+			zoomInButton.Click += (o, e) => ZoomIn();
+
+			zoomResetButton = CreateZoomButton("100%", 42);
+			zoomResetButton.Click += (o, e) => ZoomReset();
+
+			zoomOutButton = CreateZoomButton("-", 24);
+			zoomOutButton.Click += (o, e) => ZoomOut();
+
+			toolTip = new ToolTip();
+			toolTip.SetToolTip(zoomInButton, "Zoom In (Ctrl++)");
+			toolTip.SetToolTip(zoomResetButton, "Reset Zoom (Ctrl+0)");
+			toolTip.SetToolTip(zoomOutButton, "Zoom Out (Ctrl+-)");
+
+			var topPanel = new Panel { Dock = DockStyle.Top, Height = input.PreferredHeight };
+			topPanel.Controls.Add(input);
+			topPanel.Controls.Add(zoomOutButton);
+			topPanel.Controls.Add(zoomResetButton);
+			topPanel.Controls.Add(zoomInButton);
+
+			keyboardHandler = new KeyboardHandler();
+			keyboardHandler.ZoomInRequested += () => InvokeOnUiThread(ZoomIn);
+			keyboardHandler.ZoomOutRequested += () => InvokeOnUiThread(ZoomOut);
+			keyboardHandler.ZoomResetRequested += () => InvokeOnUiThread(ZoomReset);
+
+			browser = new ChromiumWebBrowser("about:blank")
+			{
+				Dock = DockStyle.Fill,
+				KeyboardHandler = keyboardHandler
+			};
+			browser.FrameLoadEnd += Browser_FrameLoadEnd;
 
 			opacityTimer = new Timer { Interval = 100 };
 			opacityTimer.Tick += OpacityTimer_Tick;
 
 			Controls.Add(browser);
-			Controls.Add(input);
+			Controls.Add(topPanel);
+
+			UpdateZoomUi();
+		}
+
+		internal static double CalculateZoomPercentage(double level)
+		{
+			return Math.Round((level * 25.0) + 100.0);
 		}
 
 		internal static Size ResolveSize(int width, int height)
@@ -65,6 +114,20 @@ namespace SafeExamBrowser.Browser
 			return new Size(
 				width > 0 ? width : DEFAULT_WINDOW_SIZE,
 				height > 0 ? height : DEFAULT_WINDOW_SIZE);
+		}
+
+		internal static double ResolveZoomIn(double currentLevel)
+		{
+			return CalculateZoomPercentage(currentLevel) < MAX_ZOOM_PERCENTAGE
+				? Math.Round(currentLevel + ZOOM_FACTOR, 2)
+				: currentLevel;
+		}
+
+		internal static double ResolveZoomOut(double currentLevel)
+		{
+			return CalculateZoomPercentage(currentLevel) > MIN_ZOOM_PERCENTAGE
+				? Math.Round(currentLevel - ZOOM_FACTOR, 2)
+				: currentLevel;
 		}
 
 		internal static string ResolveUrl(string input)
@@ -108,6 +171,7 @@ namespace SafeExamBrowser.Browser
 		{
 			opacityTimer.Stop();
 			opacityTimer.Dispose();
+			toolTip.Dispose();
 
 			base.OnFormClosed(e);
 		}
@@ -130,7 +194,78 @@ namespace SafeExamBrowser.Browser
 				return true;
 			}
 
+			if (!browser.ContainsFocus && TryHandleZoomShortcut(keyData))
+			{
+				return true;
+			}
+
 			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+		private static Button CreateZoomButton(string text, int width)
+		{
+			return new Button
+			{
+				Dock = DockStyle.Right,
+				FlatStyle = FlatStyle.Flat,
+				TabStop = false,
+				Text = text,
+				Width = width
+			};
+		}
+
+		private bool TryHandleZoomShortcut(Keys keyData)
+		{
+			switch (keyData)
+			{
+				case Keys.Control | Keys.Add:
+				case Keys.Control | Keys.Oemplus:
+				case Keys.Control | Keys.Shift | Keys.Oemplus:
+				case Keys.Control | Keys.Shift | Keys.D1:
+					ZoomIn();
+					return true;
+				case Keys.Control | Keys.Subtract:
+				case Keys.Control | Keys.OemMinus:
+					ZoomOut();
+					return true;
+				case Keys.Control | Keys.D0:
+				case Keys.Control | Keys.NumPad0:
+					ZoomReset();
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		private void Browser_FrameLoadEnd(object sender, FrameLoadEndEventArgs e)
+		{
+			if (e.Frame.IsMain)
+			{
+				InvokeOnUiThread(() =>
+				{
+					if (zoomLevel != 0)
+					{
+						ApplyZoom();
+					}
+				});
+			}
+		}
+
+		private void InvokeOnUiThread(Action action)
+		{
+			if (IsDisposed)
+			{
+				return;
+			}
+
+			if (InvokeRequired)
+			{
+				BeginInvoke(action);
+			}
+			else
+			{
+				action();
+			}
 		}
 
 		private void OpacityTimer_Tick(object sender, EventArgs e)
@@ -155,6 +290,57 @@ namespace SafeExamBrowser.Browser
 				e.Handled = true;
 				e.SuppressKeyPress = true;
 			}
+		}
+
+		private void ZoomIn()
+		{
+			var nextLevel = ResolveZoomIn(zoomLevel);
+
+			if (nextLevel != zoomLevel)
+			{
+				zoomLevel = nextLevel;
+				ApplyZoom();
+				UpdateZoomUi();
+				logger.Debug($"Increased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
+			}
+		}
+
+		private void ZoomOut()
+		{
+			var nextLevel = ResolveZoomOut(zoomLevel);
+
+			if (nextLevel != zoomLevel)
+			{
+				zoomLevel = nextLevel;
+				ApplyZoom();
+				UpdateZoomUi();
+				logger.Debug($"Decreased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
+			}
+		}
+
+		private void ZoomReset()
+		{
+			zoomLevel = 0;
+			ApplyZoom();
+			UpdateZoomUi();
+			logger.Debug($"Reset God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
+		}
+
+		private void ApplyZoom()
+		{
+			if (browser.IsBrowserInitialized && !browser.IsDisposed)
+			{
+				browser.SetZoomLevel(zoomLevel);
+			}
+		}
+
+		private void UpdateZoomUi()
+		{
+			var percentage = CalculateZoomPercentage(zoomLevel);
+
+			zoomResetButton.Text = $"{percentage}%";
+			zoomInButton.Enabled = percentage < MAX_ZOOM_PERCENTAGE;
+			zoomOutButton.Enabled = percentage > MIN_ZOOM_PERCENTAGE;
 		}
 	}
 }

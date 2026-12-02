@@ -53,5 +53,32 @@ namespace SafeExamBrowser.Browser.UnitTests
 			Assert.AreEqual("https://www.google.com/search?q=hello", GodModeWindow.ResolveUrl("hello"));
 			Assert.AreEqual("https://www.google.com/search?q=ftp%3A%2F%2Fexample.com", GodModeWindow.ResolveUrl("ftp://example.com"));
 		}
+
+		[TestMethod]
+		public void MustCalculateZoomPercentageCorrectly()
+		{
+			Assert.AreEqual(100, GodModeWindow.CalculateZoomPercentage(0));
+			Assert.AreEqual(105, GodModeWindow.CalculateZoomPercentage(0.2));
+			Assert.AreEqual(25, GodModeWindow.CalculateZoomPercentage(-3.0));
+			Assert.AreEqual(300, GodModeWindow.CalculateZoomPercentage(8.0));
+		}
+
+		[TestMethod]
+		public void MustZoomInAndClampAtMaximum()
+		{
+			var level = GodModeWindow.ResolveZoomIn(0);
+
+			Assert.AreEqual(0.2, level);
+			Assert.AreEqual(8.0, GodModeWindow.ResolveZoomIn(8.0));
+		}
+
+		[TestMethod]
+		public void MustZoomOutAndClampAtMinimum()
+		{
+			var level = GodModeWindow.ResolveZoomOut(0);
+
+			Assert.AreEqual(-0.2, level);
+			Assert.AreEqual(-3.0, GodModeWindow.ResolveZoomOut(-3.0));
+		}
 	}
 }
