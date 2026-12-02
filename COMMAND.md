@@ -1,1 +1,1 @@
-I want you to add setting UI in seb config tool 
+I want you to build and give me the msi for production 

@@ -155,6 +155,7 @@ namespace SafeExamBrowser.Monitoring.Display
 
 		private bool TryLoadDisplays(out IList<Display> displays)
 		{
+			var basicDisplayParamsLoaded = false;
 			var success = true;
 
 			displays = new List<Display>();
@@ -176,6 +177,16 @@ namespace SafeExamBrowser.Monitoring.Display
 					}
 				}
 
+				basicDisplayParamsLoaded = true;
+			}
+			catch (Exception e)
+			{
+				displays.Clear();
+				logger.Warn($"Failed to query WmiMonitorBasicDisplayParams ({e.Message}), falling back to WmiMonitorConnectionParams.");
+			}
+
+			try
+			{
 				using (var searcher = new ManagementObjectSearcher(@"Root\WMI", "SELECT * FROM WmiMonitorConnectionParams"))
 				using (var results = searcher.Get())
 				{
@@ -199,7 +210,22 @@ namespace SafeExamBrowser.Monitoring.Display
 							display.IsActive &= isActive;
 							display.Technology = technology;
 						}
+						else if (!basicDisplayParamsLoaded)
+						{
+							displays.Add(new Display
+							{
+								Identifier = identifier,
+								IsActive = isActive,
+								Technology = technology
+							});
+						}
 					}
+				}
+
+				if (!basicDisplayParamsLoaded && !displays.Any())
+				{
+					success = false;
+					logger.Warn("WmiMonitorConnectionParams did not return any displays!");
 				}
 			}
 			catch (Exception e)
