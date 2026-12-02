@@ -49,7 +49,7 @@ namespace SafeExamBrowser.Browser.Handlers
 					FocusAddressBarRequested?.Invoke();
 				}
 
-				if (ctrl && shift && keyCode == (int) Keys.S)
+				if ((ctrl && shift && keyCode == (int) Keys.S) || keyCode == (int) Keys.PrintScreen)
 				{
 					ScreenshotRequested?.Invoke();
 				}

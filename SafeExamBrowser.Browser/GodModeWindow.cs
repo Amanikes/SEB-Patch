@@ -69,7 +69,7 @@ namespace SafeExamBrowser.Browser
 			input = new TextBox { Dock = DockStyle.Fill };
 			input.KeyDown += Input_KeyDown;
 
-			screenshotButton = CreateToolbarButton("Snip", 36);
+			screenshotButton = CreateToolbarButton("Shot", 38);
 			screenshotButton.Click += (o, e) => TakeScreenshot();
 
 			zoomInButton = CreateToolbarButton("+", 24);
@@ -82,7 +82,7 @@ namespace SafeExamBrowser.Browser
 			zoomOutButton.Click += (o, e) => ZoomOut();
 
 			toolTip = new ToolTip();
-			toolTip.SetToolTip(screenshotButton, "Take Screenshot & Copy (Ctrl+Shift+S)");
+			toolTip.SetToolTip(screenshotButton, "Take Full Screenshot & Copy (PrintScreen / Ctrl+Shift+S)");
 			toolTip.SetToolTip(zoomInButton, "Zoom In (Ctrl++)");
 			toolTip.SetToolTip(zoomResetButton, "Reset Zoom (Ctrl+0)");
 			toolTip.SetToolTip(zoomOutButton, "Zoom Out (Ctrl+-)");
@@ -114,7 +114,7 @@ namespace SafeExamBrowser.Browser
 			screenshotFeedbackTimer.Tick += (o, e) =>
 			{
 				screenshotFeedbackTimer.Stop();
-				screenshotButton.Text = "Snip";
+				screenshotButton.Text = "Shot";
 			};
 
 			Controls.Add(browser);
@@ -239,6 +239,7 @@ namespace SafeExamBrowser.Browser
 		{
 			switch (keyData)
 			{
+				case Keys.PrintScreen:
 				case Keys.Control | Keys.Shift | Keys.S:
 					TakeScreenshot();
 					return true;
@@ -381,31 +382,24 @@ namespace SafeExamBrowser.Browser
 			{
 				Visible = false;
 				Application.DoEvents();
-				Thread.Sleep(150);
+				Thread.Sleep(120);
 
 				var bounds = SystemInformation.VirtualScreen;
 
-				using (var screenCapture = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppArgb))
+				using (var screenCapture = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format24bppRgb))
 				{
 					using (var graphics = Graphics.FromImage(screenCapture))
 					{
 						graphics.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size, CopyPixelOperation.SourceCopy);
 					}
 
-					using (var overlay = new ScreenshotOverlayForm(screenCapture, bounds))
-					{
-						if (overlay.ShowDialog() == DialogResult.OK && overlay.SelectedRegion.Width > 0 && overlay.SelectedRegion.Height > 0)
-						{
-							using (var cropped = screenCapture.Clone(overlay.SelectedRegion, screenCapture.PixelFormat))
-							{
-								System.Windows.Forms.Clipboard.SetImage(cropped);
-							}
-
-							logger.Info($"Captured screenshot ({overlay.SelectedRegion.Width}x{overlay.SelectedRegion.Height}) to clipboard.");
-							ShowScreenshotCopiedFeedback();
-						}
-					}
+					var dataObject = new DataObject();
+					dataObject.SetImage(screenCapture);
+					System.Windows.Forms.Clipboard.SetDataObject(dataObject, true, 5, 50);
 				}
+
+				logger.Info($"Captured full screenshot ({bounds.Width}x{bounds.Height}) to clipboard.");
+				ShowScreenshotCopiedFeedback();
 			}
 			catch (Exception e)
 			{

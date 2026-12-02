@@ -145,18 +145,20 @@ namespace SafeExamBrowser.Client.UnitTests.Monitoring
 		[TestMethod]
 		public void MustAllowClipboardShortcutsWhileGodModeIsActive()
 		{
-			var settings = new KeyboardSettings { AllowCtrlC = false, AllowCtrlV = false };
+			var settings = new KeyboardSettings { AllowCtrlC = false, AllowCtrlV = false, AllowPrintScreen = false };
 			var sut = CreateAndStart(settings);
 
 			sut.SetGodModeActive(true);
 
 			Assert.IsFalse(callback(KeyInterop.VirtualKeyFromKey(Key.C), KeyModifier.Ctrl, KeyState.Pressed));
 			Assert.IsFalse(callback(KeyInterop.VirtualKeyFromKey(Key.V), KeyModifier.Ctrl, KeyState.Pressed));
+			Assert.IsFalse(callback(KeyInterop.VirtualKeyFromKey(Key.PrintScreen), KeyModifier.None, KeyState.Pressed));
 
 			sut.SetGodModeActive(false);
 
 			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.C), KeyModifier.Ctrl, KeyState.Pressed));
 			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.V), KeyModifier.Ctrl, KeyState.Pressed));
+			Assert.IsTrue(callback(KeyInterop.VirtualKeyFromKey(Key.PrintScreen), KeyModifier.None, KeyState.Pressed));
 		}
 
 		private KeyboardInterceptor CreateAndStart(KeyboardSettings settings)

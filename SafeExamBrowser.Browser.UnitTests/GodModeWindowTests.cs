@@ -80,22 +80,5 @@ namespace SafeExamBrowser.Browser.UnitTests
 			Assert.AreEqual(-0.2, level);
 			Assert.AreEqual(-3.0, GodModeWindow.ResolveZoomOut(-3.0));
 		}
-
-		[TestMethod]
-		public void MustNormalizeScreenshotSelectionRegardlessOfDragDirection()
-		{
-			var bounds = new Size(1920, 1080);
-
-			Assert.AreEqual(new Rectangle(100, 150, 200, 100), ScreenshotOverlayForm.NormalizeSelection(new Point(100, 150), new Point(300, 250), bounds));
-			Assert.AreEqual(new Rectangle(100, 150, 200, 100), ScreenshotOverlayForm.NormalizeSelection(new Point(300, 250), new Point(100, 150), bounds));
-		}
-
-		[TestMethod]
-		public void MustClampScreenshotSelectionToScreenBounds()
-		{
-			var bounds = new Size(800, 600);
-
-			Assert.AreEqual(new Rectangle(0, 0, 800, 600), ScreenshotOverlayForm.NormalizeSelection(new Point(-50, -20), new Point(900, 700), bounds));
-		}
 	}
 }
