@@ -158,8 +158,6 @@ namespace SafeExamBrowser.Browser
 			}
 			else
 			{
-				logger.Info("Opening God mode window...");
-
 				if (godModeRequestContext == default)
 				{
 					Directory.CreateDirectory(GodModeCachePath);
@@ -170,15 +168,14 @@ namespace SafeExamBrowser.Browser
 					});
 				}
 
-				var savedState = GodModeStateStore.Load(GodModeStatePath, logger);
+				var savedState = GodModeStateStore.Load(GodModeStatePath);
 
 				godModeWindow = new GodModeWindow(
-					logger.CloneFor(nameof(GodModeWindow)),
 					settings.GodModeWindowWidth,
 					settings.GodModeWindowHeight,
 					settings.GodModeWindowOpacity,
 					savedState,
-					state => GodModeStateStore.Save(GodModeStatePath, state, logger),
+					state => GodModeStateStore.Save(GodModeStatePath, state),
 					godModeRequestContext);
 				godModeWindow.HiddenByUser += GodModeWindow_HiddenByUser;
 				godModeWindow.FormClosed += GodModeWindow_FormClosed;
@@ -228,8 +225,6 @@ namespace SafeExamBrowser.Browser
 			{
 				var wasVisible = godModeWindow.Visible;
 
-				logger.Info("Closing God mode window...");
-
 				godModeWindow.HiddenByUser -= GodModeWindow_HiddenByUser;
 				godModeWindow.FormClosed -= GodModeWindow_FormClosed;
 				godModeWindow.ForceClose();
@@ -240,8 +235,6 @@ namespace SafeExamBrowser.Browser
 					SetClipboardIsolationDisabled(false);
 					GodModeWindowToggled?.Invoke(false);
 				}
-
-				logger.Info("Successfully closed God mode window.");
 			}
 		}
 
@@ -249,12 +242,8 @@ namespace SafeExamBrowser.Browser
 		{
 			if (godModeWindow != default && godModeWindow.Visible)
 			{
-				logger.Info("Hiding God mode window...");
-
 				godModeWindow.HideFromUser();
 				SetClipboardIsolationDisabled(false);
-
-				logger.Info("Successfully hidden God mode window.");
 
 				GodModeWindowToggled?.Invoke(false);
 			}
@@ -267,15 +256,12 @@ namespace SafeExamBrowser.Browser
 			godModeWindow.Show();
 			nativeMethods.ActivateWindow(godModeWindow.Handle);
 
-			logger.Info("Successfully opened God mode window.");
-
 			GodModeWindowToggled?.Invoke(true);
 		}
 
 		private void GodModeWindow_HiddenByUser()
 		{
 			SetClipboardIsolationDisabled(false);
-			logger.Info("God mode window hidden by user.");
 			GodModeWindowToggled?.Invoke(false);
 		}
 
@@ -296,8 +282,6 @@ namespace SafeExamBrowser.Browser
 			{
 				window.SetClipboardIsolationDisabled(disabled);
 			}
-
-			logger.Debug($"System clipboard {(disabled ? "enabled" : "disabled")} for God mode.");
 		}
 
 		private void CreateNewWindow(PopupRequestedEventArgs args = default)

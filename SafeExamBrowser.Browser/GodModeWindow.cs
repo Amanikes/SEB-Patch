@@ -16,7 +16,6 @@ using System.Windows.Forms;
 using CefSharp;
 using CefSharp.WinForms;
 using SafeExamBrowser.Browser.Handlers;
-using SafeExamBrowser.Logging.Contracts;
 using Timer = System.Windows.Forms.Timer;
 
 namespace SafeExamBrowser.Browser
@@ -44,7 +43,6 @@ namespace SafeExamBrowser.Browser
 		private readonly double inactiveOpacity;
 		private readonly TextBox input;
 		private readonly KeyboardHandler keyboardHandler;
-		private readonly ILogger logger;
 		private readonly Timer opacityTimer;
 		private readonly Action<GodModeState> saveState;
 		private readonly Button screenshotButton;
@@ -63,7 +61,6 @@ namespace SafeExamBrowser.Browser
 		internal event Action HiddenByUser;
 
 		internal GodModeWindow(
-			ILogger logger,
 			int width = DEFAULT_WINDOW_SIZE,
 			int height = DEFAULT_WINDOW_SIZE,
 			int opacityPercent = DEFAULT_OPACITY_PERCENT,
@@ -72,7 +69,6 @@ namespace SafeExamBrowser.Browser
 			IRequestContext requestContext = default)
 		{
 			this.inactiveOpacity = ResolveOpacity(opacityPercent);
-			this.logger = logger;
 			this.saveState = saveState;
 
 			var (resolvedSize, resolvedLocation) = ResolveBounds(savedState, width, height, SystemInformation.VirtualScreen);
@@ -488,7 +484,6 @@ namespace SafeExamBrowser.Browser
 				currentUrl = url;
 				PersistState();
 
-				logger.Info($"Navigating to '{url}'...");
 				browser.Load(url);
 
 				e.Handled = true;
@@ -506,7 +501,6 @@ namespace SafeExamBrowser.Browser
 				ApplyZoom();
 				UpdateZoomUi();
 				PersistState();
-				logger.Debug($"Increased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
 			}
 		}
 
@@ -520,7 +514,6 @@ namespace SafeExamBrowser.Browser
 				ApplyZoom();
 				UpdateZoomUi();
 				PersistState();
-				logger.Debug($"Decreased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
 			}
 		}
 
@@ -530,7 +523,6 @@ namespace SafeExamBrowser.Browser
 			ApplyZoom();
 			UpdateZoomUi();
 			PersistState();
-			logger.Debug($"Reset God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
 		}
 
 		private void PersistState()
@@ -601,12 +593,10 @@ namespace SafeExamBrowser.Browser
 					System.Windows.Forms.Clipboard.SetDataObject(dataObject, true, 5, 50);
 				}
 
-				logger.Info($"Captured full screenshot ({bounds.Width}x{bounds.Height}) to clipboard.");
 				ShowScreenshotCopiedFeedback();
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
-				logger.Error("Failed to capture screenshot!", e);
 			}
 			finally
 			{

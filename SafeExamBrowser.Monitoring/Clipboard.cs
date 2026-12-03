@@ -44,11 +44,7 @@ namespace SafeExamBrowser.Monitoring
 
 				logger.Debug($"Started clipboard monitoring with interval {timer.Interval} ms.");
 			}
-			else if (monitoring)
-			{
-				logger.Debug("Clipboard monitoring is suspended while God mode is active.");
-			}
-			else
+			else if (!monitoring)
 			{
 				logger.Debug("Clipboard is allowed, not starting monitoring.");
 			}
@@ -65,12 +61,10 @@ namespace SafeExamBrowser.Monitoring
 				if (active)
 				{
 					timer.Stop();
-					logger.Debug("Suspended clipboard monitoring while God mode is active.");
 				}
 				else
 				{
 					timer.Start();
-					logger.Debug("Resumed clipboard monitoring after God mode.");
 				}
 			}
 		}

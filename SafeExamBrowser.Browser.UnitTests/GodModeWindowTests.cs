@@ -134,8 +134,8 @@ namespace SafeExamBrowser.Browser.UnitTests
 					InputText = "hello"
 				};
 
-				GodModeStateStore.Save(tempFile, expected, null);
-				var actual = GodModeStateStore.Load(tempFile, null);
+				GodModeStateStore.Save(tempFile, expected);
+				var actual = GodModeStateStore.Load(tempFile);
 
 				Assert.AreEqual(expected.Left, actual.Left);
 				Assert.AreEqual(expected.Top, actual.Top);

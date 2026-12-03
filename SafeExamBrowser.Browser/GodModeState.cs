@@ -9,7 +9,6 @@
 using System;
 using System.IO;
 using Newtonsoft.Json;
-using SafeExamBrowser.Logging.Contracts;
 
 namespace SafeExamBrowser.Browser
 {
@@ -29,7 +28,7 @@ namespace SafeExamBrowser.Browser
 
 	internal static class GodModeStateStore
 	{
-		internal static GodModeState Load(string filePath, ILogger logger)
+		internal static GodModeState Load(string filePath)
 		{
 			try
 			{
@@ -44,15 +43,14 @@ namespace SafeExamBrowser.Browser
 					}
 				}
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
-				logger?.Warn($"Failed to load God mode state from '{filePath}': {e.Message}");
 			}
 
 			return new GodModeState();
 		}
 
-		internal static void Save(string filePath, GodModeState state, ILogger logger)
+		internal static void Save(string filePath, GodModeState state)
 		{
 			try
 			{
@@ -72,9 +70,8 @@ namespace SafeExamBrowser.Browser
 
 				File.WriteAllText(filePath, json);
 			}
-			catch (Exception e)
+			catch (Exception)
 			{
-				logger?.Warn($"Failed to save God mode state to '{filePath}': {e.Message}");
 			}
 		}
 	}

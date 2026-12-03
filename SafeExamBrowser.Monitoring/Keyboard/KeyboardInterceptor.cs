@@ -111,8 +111,6 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 			// The God mode shortcut must be checked before the general blocking rules below, so configured shortcuts (e.g. Ctrl + X) still work when blocked.
 			if (godModeShortcut.HasValue && godModeShortcut.Value.Matches(key, modifier, shiftPressed, state))
 			{
-				logger.Info($"God mode requested via '{godModeShortcut.Value.Display}'.");
-
 				Task.Run(() => GodModeRequested?.Invoke());
 
 				return true;
@@ -168,7 +166,6 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 		{
 			if (string.IsNullOrWhiteSpace(shortcut) || shortcut.Trim().Equals("None", StringComparison.OrdinalIgnoreCase))
 			{
-				logger.Info("God mode shortcut is disabled.");
 				return null;
 			}
 
@@ -183,7 +180,6 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 
 				if (string.IsNullOrEmpty(token))
 				{
-					logger.Warn($"Invalid God mode shortcut '{shortcut}': empty key token.");
 					return null;
 				}
 
@@ -205,22 +201,16 @@ namespace SafeExamBrowser.Monitoring.Keyboard
 				}
 				else
 				{
-					logger.Warn($"Invalid God mode shortcut '{shortcut}': unrecognized or duplicate key '{token}'.");
 					return null;
 				}
 			}
 
 			if (primaryKey == Key.None)
 			{
-				logger.Warn($"Invalid God mode shortcut '{shortcut}': missing primary key.");
 				return null;
 			}
 
-			var parsed = new GodModeShortcut(primaryKey, requireCtrl, requireAlt, requireShift);
-
-			logger.Debug($"Configured God mode shortcut: '{parsed.Display}'.");
-
-			return parsed;
+			return new GodModeShortcut(primaryKey, requireCtrl, requireAlt, requireShift);
 		}
 
 		private static bool TryParsePrimaryKey(string token, out Key key)

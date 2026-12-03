@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 // associated with an assembly.
 [assembly: AssemblyTitle("SafeExamBrowser.Lockdown.Contracts")]
 [assembly: AssemblyDescription("Safe Exam Browser")]
-[assembly: AssemblyCompany("ETH Zürich")]
+[assembly: AssemblyCompany("ETH Zï¿½rich")]
 [assembly: AssemblyProduct("SafeExamBrowser.Lockdown.Contracts")]
-[assembly: AssemblyCopyright("Copyright © 2025 ETH Zürich, IT Services")]
+[assembly: AssemblyCopyright("Copyright ï¿½ 2025 ETH Zï¿½rich, IT Services")]
 
 // Setting ComVisible to false makes the types in this assembly not visible
 // to COM components.  If you need to access a type in this assembly from
@@ -28,6 +28,6 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("3.10.3.0")]
-[assembly: AssemblyFileVersion("3.10.3.0")]
-[assembly: AssemblyInformationalVersion("3.10.3.0")]
+[assembly: AssemblyVersion("3.10.3")]
+[assembly: AssemblyFileVersion("3.10.3")]
+[assembly: AssemblyInformationalVersion("3.10.3")]

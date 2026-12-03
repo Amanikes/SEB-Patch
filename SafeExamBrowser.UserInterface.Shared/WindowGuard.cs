@@ -126,18 +126,12 @@ namespace SafeExamBrowser.UserInterface.Shared
 		{
 			window.ExecuteWithAccess(() =>
 			{
-				var info = $"{window.GetType().Name}";
-
 				try
 				{
-					if (window.AllowCapture())
-					{
-						logger.Debug($"Temporarily allowed capture for window '{info}' while God mode is active.");
-					}
+					window.AllowCapture();
 				}
-				catch (Exception e)
+				catch (Exception)
 				{
-					logger.Error($"Failed to allow capture for window '{info}'!", e);
 				}
 			});
 		}
