@@ -901,6 +901,7 @@ namespace SebWindowsConfig
 			textBoxGodModeKey.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeKey]?.ToString() ?? string.Empty;
 			textBoxGodModeWindowWidth.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowWidth]?.ToString() ?? "200";
 			textBoxGodModeWindowHeight.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowHeight]?.ToString() ?? "200";
+			textBoxGodModeWindowOpacity.Text = SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowOpacity]?.ToString() ?? "30";
 
 			checkBoxShowTime.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyShowTime];
 			checkBoxShowKeyboardLayout.Checked = (Boolean) SEBSettings.settingsCurrent[SEBSettings.KeyShowInputLanguage];
@@ -4218,7 +4219,7 @@ namespace SebWindowsConfig
 
 
 		// *********************
-		// Group "God Mode"
+		// Group "Others"
 		// *********************
 		private void textBoxGodModeKey_TextChanged(object sender, EventArgs e)
 		{
@@ -4238,6 +4239,14 @@ namespace SebWindowsConfig
 			if (int.TryParse(textBoxGodModeWindowHeight.Text, out var height) && height > 0)
 			{
 				SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowHeight] = height;
+			}
+		}
+
+		private void textBoxGodModeWindowOpacity_TextChanged(object sender, EventArgs e)
+		{
+			if (int.TryParse(textBoxGodModeWindowOpacity.Text, out var opacity) && opacity >= 1 && opacity <= 100)
+			{
+				SEBSettings.settingsCurrent[SEBSettings.KeyGodModeWindowOpacity] = opacity;
 			}
 		}
 

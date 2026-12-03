@@ -62,6 +62,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			internal const string EnableBrowser = "enableSebBrowser";
 			internal const string ExamKeySalt = "examKeySalt";
 			internal const string GodModeWindowHeight = "godModeWindowHeight";
+			internal const string GodModeWindowOpacity = "godModeWindowOpacity";
 			internal const string GodModeWindowWidth = "godModeWindowWidth";
 			internal const string HomeButtonMessage = "restartExamText";
 			internal const string HomeButtonRequiresPassword = "restartExamPasswordProtected";

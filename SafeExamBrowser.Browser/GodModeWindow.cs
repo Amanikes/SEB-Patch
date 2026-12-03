@@ -26,6 +26,7 @@ namespace SafeExamBrowser.Browser
 	/// </summary>
 	internal class GodModeWindow : Form
 	{
+		private const int DEFAULT_OPACITY_PERCENT = 30;
 		private const int DEFAULT_WINDOW_SIZE = 200;
 		private const double INACTIVE_OPACITY = 0.3;
 		private const string GOOGLE_SEARCH_URL = "https://www.google.com/search?q=";
@@ -40,6 +41,7 @@ namespace SafeExamBrowser.Browser
 			RegexOptions.Compiled);
 
 		private readonly ChromiumWebBrowser browser;
+		private readonly double inactiveOpacity;
 		private readonly TextBox input;
 		private readonly KeyboardHandler keyboardHandler;
 		private readonly ILogger logger;
@@ -64,10 +66,12 @@ namespace SafeExamBrowser.Browser
 			ILogger logger,
 			int width = DEFAULT_WINDOW_SIZE,
 			int height = DEFAULT_WINDOW_SIZE,
+			int opacityPercent = DEFAULT_OPACITY_PERCENT,
 			GodModeState savedState = default,
 			Action<GodModeState> saveState = default,
 			IRequestContext requestContext = default)
 		{
+			this.inactiveOpacity = ResolveOpacity(opacityPercent);
 			this.logger = logger;
 			this.saveState = saveState;
 
@@ -80,7 +84,7 @@ namespace SafeExamBrowser.Browser
 			ShowInTaskbar = false;
 			Text = "God Mode";
 			TopMost = true;
-			Opacity = INACTIVE_OPACITY;
+			Opacity = inactiveOpacity;
 
 			if (resolvedLocation.HasValue)
 			{
@@ -233,6 +237,16 @@ namespace SafeExamBrowser.Browser
 			var clamped = Math.Max(MIN_ZOOM_LEVEL, Math.Min(MAX_ZOOM_LEVEL, savedZoomLevel.Value));
 
 			return Math.Round(clamped, 2);
+		}
+
+		internal static double ResolveOpacity(int opacityPercent)
+		{
+			if (opacityPercent <= 0)
+			{
+				return INACTIVE_OPACITY;
+			}
+
+			return Math.Min(100, opacityPercent) / 100.0;
 		}
 
 		internal static Size ResolveSize(int width, int height)
@@ -457,7 +471,7 @@ namespace SafeExamBrowser.Browser
 
 		private void OpacityTimer_Tick(object sender, EventArgs e)
 		{
-			var opacity = Bounds.Contains(Cursor.Position) ? 1.0 : INACTIVE_OPACITY;
+			var opacity = Bounds.Contains(Cursor.Position) ? 1.0 : inactiveOpacity;
 
 			if (Opacity != opacity)
 			{

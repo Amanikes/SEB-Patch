@@ -134,6 +134,11 @@ namespace SafeExamBrowser.Settings.Browser
 		public int GodModeWindowHeight { get; set; }
 
 		/// <summary>
+		/// Defines the inactive opacity percentage (1 to 100) of the God mode window.
+		/// </summary>
+		public int GodModeWindowOpacity { get; set; }
+
+		/// <summary>
 		/// Defines the width of the God mode window in pixels.
 		/// </summary>
 		public int GodModeWindowWidth { get; set; }
@@ -243,6 +248,7 @@ namespace SafeExamBrowser.Settings.Browser
 			AdditionalWindow = new WindowSettings();
 			Filter = new FilterSettings();
 			GodModeWindowHeight = 200;
+			GodModeWindowOpacity = 30;
 			GodModeWindowWidth = 200;
 			MainWindow = new WindowSettings();
 			Proxy = new ProxySettings();

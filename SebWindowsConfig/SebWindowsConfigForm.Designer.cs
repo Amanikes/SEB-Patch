@@ -68,6 +68,8 @@ namespace SebWindowsConfig
 			this.textBoxGodModeWindowWidth = new System.Windows.Forms.TextBox();
 			this.labelGodModeWindowHeight = new System.Windows.Forms.Label();
 			this.textBoxGodModeWindowHeight = new System.Windows.Forms.TextBox();
+			this.labelGodModeWindowOpacity = new System.Windows.Forms.Label();
+			this.textBoxGodModeWindowOpacity = new System.Windows.Forms.TextBox();
 			this.tabPageRegistry = new System.Windows.Forms.TabPage();
 			this.label1 = new System.Windows.Forms.Label();
 			this.groupBoxInsideSeb = new System.Windows.Forms.GroupBox();
@@ -648,15 +650,17 @@ namespace SebWindowsConfig
 			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeWindowWidth);
 			this.groupBoxGodMode.Controls.Add(this.labelGodModeWindowHeight);
 			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeWindowHeight);
+			this.groupBoxGodMode.Controls.Add(this.labelGodModeWindowOpacity);
+			this.groupBoxGodMode.Controls.Add(this.textBoxGodModeWindowOpacity);
 			this.groupBoxGodMode.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
 			this.groupBoxGodMode.Location = new System.Drawing.Point(329, 14);
 			this.groupBoxGodMode.Margin = new System.Windows.Forms.Padding(2, 1, 2, 1);
 			this.groupBoxGodMode.Name = "groupBoxGodMode";
 			this.groupBoxGodMode.Padding = new System.Windows.Forms.Padding(2, 1, 2, 1);
-			this.groupBoxGodMode.Size = new System.Drawing.Size(220, 175);
+			this.groupBoxGodMode.Size = new System.Drawing.Size(220, 223);
 			this.groupBoxGodMode.TabIndex = 42;
 			this.groupBoxGodMode.TabStop = false;
-			this.groupBoxGodMode.Text = "God Mode";
+			this.groupBoxGodMode.Text = "Others";
 			// 
 			// labelGodModeKey
 			// 
@@ -675,7 +679,7 @@ namespace SebWindowsConfig
 			this.textBoxGodModeKey.Name = "textBoxGodModeKey";
 			this.textBoxGodModeKey.Size = new System.Drawing.Size(195, 20);
 			this.textBoxGodModeKey.TabIndex = 1;
-			this.toolTip1.SetToolTip(this.textBoxGodModeKey, "Key or shortcut combination to toggle God Mode (e.g. Ctrl+Shift+X, Ctrl+Alt+G, F9). Leave empty or set to None to disable.");
+			this.toolTip1.SetToolTip(this.textBoxGodModeKey, "Key or shortcut combination to toggle Others (e.g. Ctrl+Shift+X, Ctrl+Alt+G, F9). Leave empty or set to None to disable.");
 			this.textBoxGodModeKey.TextChanged += new System.EventHandler(this.textBoxGodModeKey_TextChanged);
 			// 
 			// labelGodModeWindowWidth
@@ -695,7 +699,7 @@ namespace SebWindowsConfig
 			this.textBoxGodModeWindowWidth.Name = "textBoxGodModeWindowWidth";
 			this.textBoxGodModeWindowWidth.Size = new System.Drawing.Size(195, 20);
 			this.textBoxGodModeWindowWidth.TabIndex = 3;
-			this.toolTip1.SetToolTip(this.textBoxGodModeWindowWidth, "Width of the God Mode window in pixels.");
+			this.toolTip1.SetToolTip(this.textBoxGodModeWindowWidth, "Width of the Others window in pixels.");
 			this.textBoxGodModeWindowWidth.TextChanged += new System.EventHandler(this.textBoxGodModeWindowWidth_TextChanged);
 			// 
 			// labelGodModeWindowHeight
@@ -715,8 +719,28 @@ namespace SebWindowsConfig
 			this.textBoxGodModeWindowHeight.Name = "textBoxGodModeWindowHeight";
 			this.textBoxGodModeWindowHeight.Size = new System.Drawing.Size(195, 20);
 			this.textBoxGodModeWindowHeight.TabIndex = 5;
-			this.toolTip1.SetToolTip(this.textBoxGodModeWindowHeight, "Height of the God Mode window in pixels.");
+			this.toolTip1.SetToolTip(this.textBoxGodModeWindowHeight, "Height of the Others window in pixels.");
 			this.textBoxGodModeWindowHeight.TextChanged += new System.EventHandler(this.textBoxGodModeWindowHeight_TextChanged);
+			// 
+			// labelGodModeWindowOpacity
+			// 
+			this.labelGodModeWindowOpacity.AutoSize = true;
+			this.labelGodModeWindowOpacity.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.labelGodModeWindowOpacity.Location = new System.Drawing.Point(8, 172);
+			this.labelGodModeWindowOpacity.Name = "labelGodModeWindowOpacity";
+			this.labelGodModeWindowOpacity.Size = new System.Drawing.Size(112, 13);
+			this.labelGodModeWindowOpacity.TabIndex = 6;
+			this.labelGodModeWindowOpacity.Text = "Window Opacity (%):";
+			// 
+			// textBoxGodModeWindowOpacity
+			// 
+			this.textBoxGodModeWindowOpacity.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.textBoxGodModeWindowOpacity.Location = new System.Drawing.Point(10, 189);
+			this.textBoxGodModeWindowOpacity.Name = "textBoxGodModeWindowOpacity";
+			this.textBoxGodModeWindowOpacity.Size = new System.Drawing.Size(195, 20);
+			this.textBoxGodModeWindowOpacity.TabIndex = 7;
+			this.toolTip1.SetToolTip(this.textBoxGodModeWindowOpacity, "Inactive opacity of the Others window in percent (1 to 100). Full opacity is used while hovered.");
+			this.textBoxGodModeWindowOpacity.TextChanged += new System.EventHandler(this.textBoxGodModeWindowOpacity_TextChanged);
 			// 
 			// checkBoxEnableF1
 			// 
@@ -6552,6 +6576,8 @@ namespace SebWindowsConfig
         private System.Windows.Forms.TextBox textBoxGodModeWindowWidth;
         private System.Windows.Forms.Label labelGodModeWindowHeight;
         private System.Windows.Forms.TextBox textBoxGodModeWindowHeight;
+        private System.Windows.Forms.Label labelGodModeWindowOpacity;
+        private System.Windows.Forms.TextBox textBoxGodModeWindowOpacity;
         private System.Windows.Forms.CheckBox checkBoxEnableF1;
         private System.Windows.Forms.CheckBox checkBoxEnableF2;
         private System.Windows.Forms.CheckBox checkBoxEnableF12;

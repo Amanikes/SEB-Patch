@@ -33,6 +33,17 @@ namespace SafeExamBrowser.Browser.UnitTests
 		}
 
 		[TestMethod]
+		public void MustResolveOpacityWithinBoundsOrFallback()
+		{
+			Assert.AreEqual(0.3, GodModeWindow.ResolveOpacity(30));
+			Assert.AreEqual(0.75, GodModeWindow.ResolveOpacity(75));
+			Assert.AreEqual(1.0, GodModeWindow.ResolveOpacity(100));
+			Assert.AreEqual(1.0, GodModeWindow.ResolveOpacity(150));
+			Assert.AreEqual(0.3, GodModeWindow.ResolveOpacity(0));
+			Assert.AreEqual(0.3, GodModeWindow.ResolveOpacity(-5));
+		}
+
+		[TestMethod]
 		public void MustUseAbsoluteHttpUrl()
 		{
 			Assert.AreEqual("https://example.com/path?q=1", GodModeWindow.ResolveUrl("https://example.com/path?q=1"));

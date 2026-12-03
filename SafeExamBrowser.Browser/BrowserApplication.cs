@@ -176,6 +176,7 @@ namespace SafeExamBrowser.Browser
 					logger.CloneFor(nameof(GodModeWindow)),
 					settings.GodModeWindowWidth,
 					settings.GodModeWindowHeight,
+					settings.GodModeWindowOpacity,
 					savedState,
 					state => GodModeStateStore.Save(GodModeStatePath, state, logger),
 					godModeRequestContext);

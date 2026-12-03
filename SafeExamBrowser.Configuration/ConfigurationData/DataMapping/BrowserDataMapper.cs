@@ -102,6 +102,9 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 				case Keys.Browser.GodModeWindowHeight:
 					MapGodModeWindowHeight(settings, value);
 					break;
+				case Keys.Browser.GodModeWindowOpacity:
+					MapGodModeWindowOpacity(settings, value);
+					break;
 				case Keys.Browser.GodModeWindowWidth:
 					MapGodModeWindowWidth(settings, value);
 					break;
@@ -382,29 +385,37 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 
 		private void MapGodModeWindowHeight(AppSettings settings, object value)
 		{
-			if (TryParsePositiveInt(value, out var height))
+			if (TryParseIntInRange(value, 1, int.MaxValue, out var height))
 			{
 				settings.Browser.GodModeWindowHeight = height;
 			}
 		}
 
+		private void MapGodModeWindowOpacity(AppSettings settings, object value)
+		{
+			if (TryParseIntInRange(value, 1, 100, out var opacity))
+			{
+				settings.Browser.GodModeWindowOpacity = opacity;
+			}
+		}
+
 		private void MapGodModeWindowWidth(AppSettings settings, object value)
 		{
-			if (TryParsePositiveInt(value, out var width))
+			if (TryParseIntInRange(value, 1, int.MaxValue, out var width))
 			{
 				settings.Browser.GodModeWindowWidth = width;
 			}
 		}
 
-		private static bool TryParsePositiveInt(object value, out int result)
+		private static bool TryParseIntInRange(object value, int min, int max, out int result)
 		{
-			if (value is int intValue && intValue > 0)
+			if (value is int intValue && intValue >= min && intValue <= max)
 			{
 				result = intValue;
 				return true;
 			}
 
-			if (value is string raw && int.TryParse(raw, out var parsed) && parsed > 0)
+			if (value is string raw && int.TryParse(raw, out var parsed) && parsed >= min && parsed <= max)
 			{
 				result = parsed;
 				return true;

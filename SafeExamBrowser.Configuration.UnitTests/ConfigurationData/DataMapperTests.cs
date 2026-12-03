@@ -32,6 +32,7 @@ namespace SafeExamBrowser.Configuration.UnitTests.ConfigurationData
 			Assert.AreEqual("Ctrl+Shift+X", settings.Keyboard.GodModeKey);
 			Assert.AreEqual(200, settings.Browser.GodModeWindowWidth);
 			Assert.AreEqual(200, settings.Browser.GodModeWindowHeight);
+			Assert.AreEqual(30, settings.Browser.GodModeWindowOpacity);
 		}
 
 		[TestMethod]
@@ -108,6 +109,35 @@ namespace SafeExamBrowser.Configuration.UnitTests.ConfigurationData
 
 			Assert.AreEqual(200, settings.Browser.GodModeWindowWidth);
 			Assert.AreEqual(200, settings.Browser.GodModeWindowHeight);
+		}
+
+		[TestMethod]
+		public void MustMapGodModeWindowOpacityFromIntegerAndString()
+		{
+			var settingsFromInt = new AppSettings();
+			var settingsFromString = new AppSettings();
+
+			sut.Map(new Dictionary<string, object> { { Keys.Browser.GodModeWindowOpacity, 75 } }, settingsFromInt);
+			sut.Map(new Dictionary<string, object> { { Keys.Browser.GodModeWindowOpacity, "55" } }, settingsFromString);
+
+			Assert.AreEqual(75, settingsFromInt.Browser.GodModeWindowOpacity);
+			Assert.AreEqual(55, settingsFromString.Browser.GodModeWindowOpacity);
+		}
+
+		[TestMethod]
+		public void MustIgnoreOutOfRangeGodModeWindowOpacity()
+		{
+			var settingsZero = new AppSettings();
+			var settingsOver = new AppSettings();
+			var settingsNegative = new AppSettings();
+
+			sut.Map(new Dictionary<string, object> { { Keys.Browser.GodModeWindowOpacity, 0 } }, settingsZero);
+			sut.Map(new Dictionary<string, object> { { Keys.Browser.GodModeWindowOpacity, 101 } }, settingsOver);
+			sut.Map(new Dictionary<string, object> { { Keys.Browser.GodModeWindowOpacity, "-10" } }, settingsNegative);
+
+			Assert.AreEqual(30, settingsZero.Browser.GodModeWindowOpacity);
+			Assert.AreEqual(30, settingsOver.Browser.GodModeWindowOpacity);
+			Assert.AreEqual(30, settingsNegative.Browser.GodModeWindowOpacity);
 		}
 	}
 }

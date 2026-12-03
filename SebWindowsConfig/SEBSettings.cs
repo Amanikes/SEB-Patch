@@ -432,6 +432,7 @@ namespace SebWindowsConfig
 		public const String KeyEnableInjected = "enableInjected";
 		public const String KeyGodModeKey = "godModeKey";
 		public const String KeyGodModeWindowHeight = "godModeWindowHeight";
+		public const String KeyGodModeWindowOpacity = "godModeWindowOpacity";
 		public const String KeyGodModeWindowWidth = "godModeWindowWidth";
 
 		// Group "Function Keys"
@@ -1088,6 +1089,7 @@ namespace SebWindowsConfig
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableInjected, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeKey, "Ctrl+Shift+X");
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeWindowHeight, 200);
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeWindowOpacity, 30);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyGodModeWindowWidth, 200);
 
 			// Default settings for group "Function Keys"

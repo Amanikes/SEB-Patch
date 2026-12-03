@@ -727,9 +727,11 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			currentSettings.Keyboard.GodModeKey = "Ctrl+Alt+G";
 			currentSettings.Browser.GodModeWindowWidth = 480;
 			currentSettings.Browser.GodModeWindowHeight = 360;
+			currentSettings.Browser.GodModeWindowOpacity = 65;
 			settings.Keyboard.GodModeKey = "Ctrl+Shift+X";
 			settings.Browser.GodModeWindowWidth = 200;
 			settings.Browser.GodModeWindowHeight = 200;
+			settings.Browser.GodModeWindowOpacity = 30;
 
 			currentSession.Settings = currentSettings;
 			context.ReconfigurationFilePath = resource.LocalPath;
@@ -743,6 +745,7 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			Assert.AreEqual("Ctrl+Alt+G", nextSession.Settings.Keyboard.GodModeKey);
 			Assert.AreEqual(480, nextSession.Settings.Browser.GodModeWindowWidth);
 			Assert.AreEqual(360, nextSession.Settings.Browser.GodModeWindowHeight);
+			Assert.AreEqual(65, nextSession.Settings.Browser.GodModeWindowOpacity);
 		}
 
 		[TestMethod]

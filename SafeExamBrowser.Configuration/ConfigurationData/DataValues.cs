@@ -188,6 +188,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			settings.Browser.DeleteCookiesOnStartup = true;
 			settings.Browser.EnableBrowser = true;
 			settings.Browser.GodModeWindowHeight = 200;
+			settings.Browser.GodModeWindowOpacity = 30;
 			settings.Browser.GodModeWindowWidth = 200;
 			settings.Browser.MainWindow.AllowAddressBar = false;
 			settings.Browser.MainWindow.AllowBackwardNavigation = false;

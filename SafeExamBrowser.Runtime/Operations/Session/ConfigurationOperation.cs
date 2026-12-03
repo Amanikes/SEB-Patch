@@ -181,6 +181,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 		{
 			const string defaultKey = "Ctrl+Shift+X";
 			const int defaultSize = 200;
+			const int defaultOpacity = 30;
 
 			if (sourceSettings == default || targetSettings == default || targetSettings.ConfigurationMode == ConfigurationMode.ConfigureClient)
 			{
@@ -206,6 +207,14 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 				&& (targetSettings.Browser.GodModeWindowHeight <= 0 || targetSettings.Browser.GodModeWindowHeight == defaultSize))
 			{
 				targetSettings.Browser.GodModeWindowHeight = sourceSettings.Browser.GodModeWindowHeight;
+			}
+
+			if (sourceSettings.Browser?.GodModeWindowOpacity >= 1
+				&& sourceSettings.Browser.GodModeWindowOpacity <= 100
+				&& sourceSettings.Browser.GodModeWindowOpacity != defaultOpacity
+				&& (targetSettings.Browser.GodModeWindowOpacity < 1 || targetSettings.Browser.GodModeWindowOpacity > 100 || targetSettings.Browser.GodModeWindowOpacity == defaultOpacity))
+			{
+				targetSettings.Browser.GodModeWindowOpacity = sourceSettings.Browser.GodModeWindowOpacity;
 			}
 		}
 
