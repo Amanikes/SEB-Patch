@@ -6,7 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+using System;
 using System.Drawing;
+using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace SafeExamBrowser.Browser.UnitTests
@@ -79,6 +81,66 @@ namespace SafeExamBrowser.Browser.UnitTests
 
 			Assert.AreEqual(-0.2, level);
 			Assert.AreEqual(-3.0, GodModeWindow.ResolveZoomOut(-3.0));
+		}
+
+		[TestMethod]
+		public void MustRestoreAndClampBoundsAcrossSessions()
+		{
+			var screen = new Rectangle(0, 0, 1920, 1080);
+			var saved = new GodModeState { Left = 1700, Top = 900, Width = 500, Height = 400 };
+			var (size, location) = GodModeWindow.ResolveBounds(saved, 200, 200, screen);
+
+			Assert.AreEqual(new Size(500, 400), size);
+			Assert.AreEqual(new Point(1420, 680), location);
+		}
+
+		[TestMethod]
+		public void MustResolveInitialUrlAndZoomSafely()
+		{
+			Assert.AreEqual("https://example.com/search", GodModeWindow.ResolveInitialUrl("https://example.com/search"));
+			Assert.AreEqual("about:blank", GodModeWindow.ResolveInitialUrl("not a url"));
+			Assert.AreEqual("about:blank", GodModeWindow.ResolveInitialUrl(null));
+			Assert.AreEqual(0.4, GodModeWindow.ResolveInitialZoom(0.4));
+			Assert.AreEqual(8.0, GodModeWindow.ResolveInitialZoom(99));
+			Assert.AreEqual(-3.0, GodModeWindow.ResolveInitialZoom(-99));
+		}
+
+		[TestMethod]
+		public void MustPersistAndReloadGodModeState()
+		{
+			var tempFile = Path.Combine(Path.GetTempPath(), $"seb-godmode-test-{Guid.NewGuid():N}.json");
+
+			try
+			{
+				var expected = new GodModeState
+				{
+					Left = 120,
+					Top = 240,
+					Width = 640,
+					Height = 480,
+					ZoomLevel = 0.6,
+					Url = "https://www.google.com/search?q=hello",
+					InputText = "hello"
+				};
+
+				GodModeStateStore.Save(tempFile, expected, null);
+				var actual = GodModeStateStore.Load(tempFile, null);
+
+				Assert.AreEqual(expected.Left, actual.Left);
+				Assert.AreEqual(expected.Top, actual.Top);
+				Assert.AreEqual(expected.Width, actual.Width);
+				Assert.AreEqual(expected.Height, actual.Height);
+				Assert.AreEqual(expected.ZoomLevel, actual.ZoomLevel);
+				Assert.AreEqual(expected.Url, actual.Url);
+				Assert.AreEqual(expected.InputText, actual.InputText);
+			}
+			finally
+			{
+				if (File.Exists(tempFile))
+				{
+					File.Delete(tempFile);
+				}
+			}
 		}
 	}
 }

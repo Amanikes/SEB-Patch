@@ -104,6 +104,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 		private OperationResult LoadSettingsForStartup(Uri uri, UriSource source)
 		{
 			var currentPassword = default(string);
+			var localSettings = default(AppSettings);
 			var passwordParams = default(PasswordParameters);
 			var result = OperationResult.Aborted;
 			var settings = default(AppSettings);
@@ -125,7 +126,8 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 
 				if ((!hasProgramDataFile && !hasAppDataFile) || status == LoadStatus.Success)
 				{
-					currentPassword = settings?.Security.AdminPasswordHash;
+					localSettings = settings;
+					currentPassword = localSettings?.Security.AdminPasswordHash;
 					status = TryLoadSettings(uri, source, out passwordParams, out settings, currentPassword);
 				}
 			}
@@ -137,6 +139,11 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 			if (status.HasValue)
 			{
 				result = DetermineLoadResult(uri, source, settings, status.Value, passwordParams, currentPassword);
+
+				if (result == OperationResult.Success)
+				{
+					PreserveLocalGodModeSettings(localSettings, Context.Next.Settings);
+				}
 			}
 
 			return result;
@@ -154,15 +161,52 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 				result = DetermineLoadResult(uri, source, settings, status.Value, passwordParams, currentPassword);
 			}
 
-			if (result == OperationResult.Success && Context.Current.IsBrowserResource)
+			if (result == OperationResult.Success)
 			{
-				HandleReconfigurationByBrowserResource();
+				PreserveLocalGodModeSettings(Context.Current.Settings, Context.Next.Settings);
+
+				if (Context.Current.IsBrowserResource)
+				{
+					HandleReconfigurationByBrowserResource();
+				}
 			}
 
 			fileSystem.Delete(uri.LocalPath);
 			Logger.Info($"Deleted temporary configuration file '{uri}'.");
 
 			return result;
+		}
+
+		private static void PreserveLocalGodModeSettings(AppSettings sourceSettings, AppSettings targetSettings)
+		{
+			const string defaultKey = "Ctrl+Shift+X";
+			const int defaultSize = 200;
+
+			if (sourceSettings == default || targetSettings == default || targetSettings.ConfigurationMode == ConfigurationMode.ConfigureClient)
+			{
+				return;
+			}
+
+			if (!string.IsNullOrWhiteSpace(sourceSettings.Keyboard?.GodModeKey)
+				&& sourceSettings.Keyboard.GodModeKey != defaultKey
+				&& (string.IsNullOrEmpty(targetSettings.Keyboard.GodModeKey) || targetSettings.Keyboard.GodModeKey == defaultKey))
+			{
+				targetSettings.Keyboard.GodModeKey = sourceSettings.Keyboard.GodModeKey;
+			}
+
+			if (sourceSettings.Browser?.GodModeWindowWidth > 0
+				&& sourceSettings.Browser.GodModeWindowWidth != defaultSize
+				&& (targetSettings.Browser.GodModeWindowWidth <= 0 || targetSettings.Browser.GodModeWindowWidth == defaultSize))
+			{
+				targetSettings.Browser.GodModeWindowWidth = sourceSettings.Browser.GodModeWindowWidth;
+			}
+
+			if (sourceSettings.Browser?.GodModeWindowHeight > 0
+				&& sourceSettings.Browser.GodModeWindowHeight != defaultSize
+				&& (targetSettings.Browser.GodModeWindowHeight <= 0 || targetSettings.Browser.GodModeWindowHeight == defaultSize))
+			{
+				targetSettings.Browser.GodModeWindowHeight = sourceSettings.Browser.GodModeWindowHeight;
+			}
 		}
 
 		private OperationResult DetermineLoadResult(Uri uri, UriSource source, AppSettings settings, LoadStatus status, PasswordParameters passwordParams, string currentPassword = default)

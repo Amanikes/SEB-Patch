@@ -30,7 +30,9 @@ namespace SafeExamBrowser.Browser
 		private const double INACTIVE_OPACITY = 0.3;
 		private const string GOOGLE_SEARCH_URL = "https://www.google.com/search?q=";
 		private const int MAX_ZOOM_PERCENTAGE = 300;
+		private const double MAX_ZOOM_LEVEL = 8.0;
 		private const int MIN_ZOOM_PERCENTAGE = 25;
+		private const double MIN_ZOOM_LEVEL = -3.0;
 		private const double ZOOM_FACTOR = 0.2;
 
 		private static readonly Regex UrlPattern = new Regex(
@@ -42,6 +44,7 @@ namespace SafeExamBrowser.Browser
 		private readonly KeyboardHandler keyboardHandler;
 		private readonly ILogger logger;
 		private readonly Timer opacityTimer;
+		private readonly Action<GodModeState> saveState;
 		private readonly Button screenshotButton;
 		private readonly Timer screenshotFeedbackTimer;
 		private readonly ToolTip toolTip;
@@ -49,24 +52,54 @@ namespace SafeExamBrowser.Browser
 		private readonly Button zoomOutButton;
 		private readonly Button zoomResetButton;
 
+		private bool allowClose;
+		private string currentUrl;
+		private bool initializing = true;
 		private bool isCapturingScreenshot;
 		private double zoomLevel;
 
-		internal GodModeWindow(ILogger logger, int width = DEFAULT_WINDOW_SIZE, int height = DEFAULT_WINDOW_SIZE)
+		internal event Action HiddenByUser;
+
+		internal GodModeWindow(
+			ILogger logger,
+			int width = DEFAULT_WINDOW_SIZE,
+			int height = DEFAULT_WINDOW_SIZE,
+			GodModeState savedState = default,
+			Action<GodModeState> saveState = default,
+			IRequestContext requestContext = default)
 		{
 			this.logger = logger;
+			this.saveState = saveState;
 
-			Size = ResolveSize(width, height);
+			var (resolvedSize, resolvedLocation) = ResolveBounds(savedState, width, height, SystemInformation.VirtualScreen);
+
+			Size = resolvedSize;
 			FormBorderStyle = FormBorderStyle.SizableToolWindow;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			ShowInTaskbar = false;
-			StartPosition = FormStartPosition.CenterScreen;
 			Text = "God Mode";
 			TopMost = true;
 			Opacity = INACTIVE_OPACITY;
 
-			input = new TextBox { Dock = DockStyle.Fill };
+			if (resolvedLocation.HasValue)
+			{
+				StartPosition = FormStartPosition.Manual;
+				Location = resolvedLocation.Value;
+			}
+			else
+			{
+				StartPosition = FormStartPosition.CenterScreen;
+			}
+
+			zoomLevel = ResolveInitialZoom(savedState?.ZoomLevel);
+			currentUrl = ResolveInitialUrl(savedState?.Url);
+
+			input = new TextBox
+			{
+				Dock = DockStyle.Fill,
+				Text = savedState?.InputText ?? (currentUrl != "about:blank" ? currentUrl : string.Empty)
+			};
 			input.KeyDown += Input_KeyDown;
 
 			screenshotButton = CreateToolbarButton("Shot", 38);
@@ -100,12 +133,14 @@ namespace SafeExamBrowser.Browser
 			keyboardHandler.ZoomOutRequested += () => InvokeOnUiThread(ZoomOut);
 			keyboardHandler.ZoomResetRequested += () => InvokeOnUiThread(ZoomReset);
 
-			browser = new ChromiumWebBrowser("about:blank")
-			{
-				Dock = DockStyle.Fill,
-				KeyboardHandler = keyboardHandler
-			};
+			browser = requestContext != default
+				? new ChromiumWebBrowser(currentUrl, requestContext)
+				: new ChromiumWebBrowser(currentUrl);
+			browser.Dock = DockStyle.Fill;
+			browser.KeyboardHandler = keyboardHandler;
+			browser.AddressChanged += Browser_AddressChanged;
 			browser.FrameLoadEnd += Browser_FrameLoadEnd;
+			browser.IsBrowserInitializedChanged += Browser_IsBrowserInitializedChanged;
 
 			opacityTimer = new Timer { Interval = 100 };
 			opacityTimer.Tick += OpacityTimer_Tick;
@@ -120,12 +155,84 @@ namespace SafeExamBrowser.Browser
 			Controls.Add(browser);
 			Controls.Add(topPanel);
 
+			Move += (o, e) => PersistState();
+			ResizeEnd += (o, e) => PersistState();
+
 			UpdateZoomUi();
+			initializing = false;
+		}
+
+		internal void ForceClose()
+		{
+			allowClose = true;
+			PersistState();
+
+			if (!IsDisposed)
+			{
+				Close();
+			}
+		}
+
+		internal void HideFromUser()
+		{
+			PersistState();
+			Hide();
 		}
 
 		internal static double CalculateZoomPercentage(double level)
 		{
 			return Math.Round((level * 25.0) + 100.0);
+		}
+
+		internal static (Size Size, Point? Location) ResolveBounds(GodModeState state, int defaultWidth, int defaultHeight, Rectangle virtualScreen)
+		{
+			var fallbackSize = ResolveSize(defaultWidth, defaultHeight);
+			var width = state?.Width > 0 ? state.Width : fallbackSize.Width;
+			var height = state?.Height > 0 ? state.Height : fallbackSize.Height;
+
+			if (virtualScreen.Width > 0 && virtualScreen.Height > 0)
+			{
+				width = Math.Min(width, virtualScreen.Width);
+				height = Math.Min(height, virtualScreen.Height);
+			}
+
+			var size = new Size(width, height);
+
+			if (state?.Left.HasValue == true && state?.Top.HasValue == true && virtualScreen.Width > 0 && virtualScreen.Height > 0)
+			{
+				var maxLeft = Math.Max(virtualScreen.Left, virtualScreen.Right - width);
+				var maxTop = Math.Max(virtualScreen.Top, virtualScreen.Bottom - height);
+				var x = Math.Max(virtualScreen.Left, Math.Min(state.Left.Value, maxLeft));
+				var y = Math.Max(virtualScreen.Top, Math.Min(state.Top.Value, maxTop));
+
+				return (size, new Point(x, y));
+			}
+
+			return (size, default(Point?));
+		}
+
+		internal static string ResolveInitialUrl(string savedUrl)
+		{
+			var trimmed = (savedUrl ?? string.Empty).Trim();
+
+			if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+			{
+				return uri.AbsoluteUri;
+			}
+
+			return "about:blank";
+		}
+
+		internal static double ResolveInitialZoom(double? savedZoomLevel)
+		{
+			if (!savedZoomLevel.HasValue || double.IsNaN(savedZoomLevel.Value) || double.IsInfinity(savedZoomLevel.Value))
+			{
+				return 0;
+			}
+
+			var clamped = Math.Max(MIN_ZOOM_LEVEL, Math.Min(MAX_ZOOM_LEVEL, savedZoomLevel.Value));
+
+			return Math.Round(clamped, 2);
 		}
 
 		internal static Size ResolveSize(int width, int height)
@@ -186,6 +293,22 @@ namespace SafeExamBrowser.Browser
 				|| IPAddress.TryParse(host, out _);
 		}
 
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			PersistState();
+
+			if (!allowClose && e.CloseReason == CloseReason.UserClosing)
+			{
+				e.Cancel = true;
+				Hide();
+				HiddenByUser?.Invoke();
+
+				return;
+			}
+
+			base.OnFormClosing(e);
+		}
+
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
 			opacityTimer.Stop();
@@ -204,6 +327,22 @@ namespace SafeExamBrowser.Browser
 			opacityTimer.Start();
 			Activate();
 			input.Focus();
+		}
+
+		protected override void OnVisibleChanged(EventArgs e)
+		{
+			base.OnVisibleChanged(e);
+
+			if (Visible && !isCapturingScreenshot)
+			{
+				opacityTimer.Start();
+				Activate();
+				input.Focus();
+			}
+			else if (!Visible && !isCapturingScreenshot)
+			{
+				opacityTimer.Stop();
+			}
 		}
 
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -262,6 +401,18 @@ namespace SafeExamBrowser.Browser
 			}
 		}
 
+		private void Browser_AddressChanged(object sender, AddressChangedEventArgs e)
+		{
+			InvokeOnUiThread(() =>
+			{
+				if (!string.IsNullOrWhiteSpace(e.Address))
+				{
+					currentUrl = e.Address;
+					PersistState();
+				}
+			});
+		}
+
 		private void Browser_FrameLoadEnd(object sender, FrameLoadEndEventArgs e)
 		{
 			if (e.Frame.IsMain)
@@ -274,6 +425,17 @@ namespace SafeExamBrowser.Browser
 					}
 				});
 			}
+		}
+
+		private void Browser_IsBrowserInitializedChanged(object sender, EventArgs e)
+		{
+			InvokeOnUiThread(() =>
+			{
+				if (zoomLevel != 0)
+				{
+					ApplyZoom();
+				}
+			});
 		}
 
 		private void InvokeOnUiThread(Action action)
@@ -309,6 +471,9 @@ namespace SafeExamBrowser.Browser
 			{
 				var url = ResolveUrl(input.Text);
 
+				currentUrl = url;
+				PersistState();
+
 				logger.Info($"Navigating to '{url}'...");
 				browser.Load(url);
 
@@ -326,6 +491,7 @@ namespace SafeExamBrowser.Browser
 				zoomLevel = nextLevel;
 				ApplyZoom();
 				UpdateZoomUi();
+				PersistState();
 				logger.Debug($"Increased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
 			}
 		}
@@ -339,6 +505,7 @@ namespace SafeExamBrowser.Browser
 				zoomLevel = nextLevel;
 				ApplyZoom();
 				UpdateZoomUi();
+				PersistState();
 				logger.Debug($"Decreased God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
 			}
 		}
@@ -348,7 +515,29 @@ namespace SafeExamBrowser.Browser
 			zoomLevel = 0;
 			ApplyZoom();
 			UpdateZoomUi();
+			PersistState();
 			logger.Debug($"Reset God mode page zoom to {CalculateZoomPercentage(zoomLevel)}%.");
+		}
+
+		private void PersistState()
+		{
+			if (initializing || saveState == default || IsDisposed)
+			{
+				return;
+			}
+
+			var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+
+			saveState(new GodModeState
+			{
+				Left = bounds.Left,
+				Top = bounds.Top,
+				Width = bounds.Width,
+				Height = bounds.Height,
+				ZoomLevel = zoomLevel,
+				Url = currentUrl,
+				InputText = input.Text
+			});
 		}
 
 		private void ApplyZoom()

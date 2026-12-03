@@ -717,6 +717,35 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 		}
 
 		[TestMethod]
+		public void Repeat_MustPreserveCustomGodModeSettingsDuringReconfiguration()
+		{
+			var currentSettings = new AppSettings();
+			var location = Path.GetDirectoryName(GetType().Assembly.Location);
+			var resource = new Uri(Path.Combine(location, nameof(Operations), nameof(Session), "Testdata", FILE_NAME));
+			var settings = new AppSettings { ConfigurationMode = ConfigurationMode.Exam };
+
+			currentSettings.Keyboard.GodModeKey = "Ctrl+Alt+G";
+			currentSettings.Browser.GodModeWindowWidth = 480;
+			currentSettings.Browser.GodModeWindowHeight = 360;
+			settings.Keyboard.GodModeKey = "Ctrl+Shift+X";
+			settings.Browser.GodModeWindowWidth = 200;
+			settings.Browser.GodModeWindowHeight = 200;
+
+			currentSession.Settings = currentSettings;
+			context.ReconfigurationFilePath = resource.LocalPath;
+			nextSession.Settings = new AppSettings();
+			repository.Setup(r => r.TryLoadSettings(It.Is<Uri>(u => u.Equals(resource)), out settings, It.IsAny<PasswordParameters>())).Returns(LoadStatus.Success);
+
+			var sut = new ConfigurationOperation(null, dependencies, fileSystem.Object, hashAlgorithm.Object, repository.Object, uiFactory.Object);
+			var result = sut.Repeat();
+
+			Assert.AreEqual(OperationResult.Success, result);
+			Assert.AreEqual("Ctrl+Alt+G", nextSession.Settings.Keyboard.GodModeKey);
+			Assert.AreEqual(480, nextSession.Settings.Browser.GodModeWindowWidth);
+			Assert.AreEqual(360, nextSession.Settings.Browser.GodModeWindowHeight);
+		}
+
+		[TestMethod]
 		public void Revert_MustDoNothing()
 		{
 			var sut = new ConfigurationOperation(null, dependencies, fileSystem.Object, hashAlgorithm.Object, repository.Object, uiFactory.Object);

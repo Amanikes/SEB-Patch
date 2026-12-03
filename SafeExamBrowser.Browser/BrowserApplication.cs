@@ -40,8 +40,13 @@ namespace SafeExamBrowser.Browser
 	{
 		private int windowIdCounter = default;
 
+		private IRequestContext godModeRequestContext;
 		private GodModeWindow godModeWindow;
 		private readonly AppConfig appConfig;
+
+		private string GodModeCachePath => Path.Combine(appConfig.BrowserCachePath, "GodMode");
+		private string GodModeStatePath => Path.Combine(Path.GetDirectoryName(appConfig.BrowserCachePath), "GodModeState.json");
+		private string SessionCachePath => Path.Combine(appConfig.BrowserCachePath, "Session");
 		private readonly Clipboard clipboard;
 		private readonly IFileSystemDialog fileSystemDialog;
 		private readonly IHashAlgorithm hashAlgorithm;
@@ -142,22 +147,42 @@ namespace SafeExamBrowser.Browser
 		{
 			if (godModeWindow != default && !godModeWindow.IsDisposed)
 			{
-				CloseGodModeWindow();
+				if (godModeWindow.Visible)
+				{
+					HideGodModeWindow();
+				}
+				else
+				{
+					ShowGodModeWindow();
+				}
 			}
 			else
 			{
 				logger.Info("Opening God mode window...");
 
-				SetClipboardIsolationDisabled(true);
+				if (godModeRequestContext == default)
+				{
+					Directory.CreateDirectory(GodModeCachePath);
+					godModeRequestContext = new RequestContext(new RequestContextSettings
+					{
+						CachePath = GodModeCachePath,
+						PersistSessionCookies = true
+					});
+				}
 
-				godModeWindow = new GodModeWindow(logger.CloneFor(nameof(GodModeWindow)), settings.GodModeWindowWidth, settings.GodModeWindowHeight);
+				var savedState = GodModeStateStore.Load(GodModeStatePath, logger);
+
+				godModeWindow = new GodModeWindow(
+					logger.CloneFor(nameof(GodModeWindow)),
+					settings.GodModeWindowWidth,
+					settings.GodModeWindowHeight,
+					savedState,
+					state => GodModeStateStore.Save(GodModeStatePath, state, logger),
+					godModeRequestContext);
+				godModeWindow.HiddenByUser += GodModeWindow_HiddenByUser;
 				godModeWindow.FormClosed += GodModeWindow_FormClosed;
-				godModeWindow.Show();
-				nativeMethods.ActivateWindow(godModeWindow.Handle);
 
-				logger.Info("Successfully opened God mode window.");
-
-				GodModeWindowToggled?.Invoke(true);
+				ShowGodModeWindow();
 			}
 		}
 
@@ -180,6 +205,8 @@ namespace SafeExamBrowser.Browser
 			FinalizeCookies();
 			FinalizeDownAndUploadDirectory();
 			Cef.Shutdown();
+			godModeRequestContext?.Dispose();
+			godModeRequestContext = default;
 			FinalizeCache();
 
 			logger.Info("Terminated browser.");
@@ -198,18 +225,57 @@ namespace SafeExamBrowser.Browser
 		{
 			if (godModeWindow != default)
 			{
+				var wasVisible = godModeWindow.Visible;
+
 				logger.Info("Closing God mode window...");
 
+				godModeWindow.HiddenByUser -= GodModeWindow_HiddenByUser;
 				godModeWindow.FormClosed -= GodModeWindow_FormClosed;
-				godModeWindow.Close();
+				godModeWindow.ForceClose();
 				godModeWindow = default;
 
-				SetClipboardIsolationDisabled(false);
+				if (wasVisible)
+				{
+					SetClipboardIsolationDisabled(false);
+					GodModeWindowToggled?.Invoke(false);
+				}
 
 				logger.Info("Successfully closed God mode window.");
+			}
+		}
+
+		private void HideGodModeWindow()
+		{
+			if (godModeWindow != default && godModeWindow.Visible)
+			{
+				logger.Info("Hiding God mode window...");
+
+				godModeWindow.HideFromUser();
+				SetClipboardIsolationDisabled(false);
+
+				logger.Info("Successfully hidden God mode window.");
 
 				GodModeWindowToggled?.Invoke(false);
 			}
+		}
+
+		private void ShowGodModeWindow()
+		{
+			SetClipboardIsolationDisabled(true);
+
+			godModeWindow.Show();
+			nativeMethods.ActivateWindow(godModeWindow.Handle);
+
+			logger.Info("Successfully opened God mode window.");
+
+			GodModeWindowToggled?.Invoke(true);
+		}
+
+		private void GodModeWindow_HiddenByUser()
+		{
+			SetClipboardIsolationDisabled(false);
+			logger.Info("God mode window hidden by user.");
+			GodModeWindowToggled?.Invoke(false);
 		}
 
 		private void GodModeWindow_FormClosed(object sender, FormClosedEventArgs args)
@@ -319,8 +385,11 @@ namespace SafeExamBrowser.Browser
 			{
 				try
 				{
-					Directory.Delete(appConfig.BrowserCachePath, true);
-					logger.Info("Deleted browser cache.");
+					if (Directory.Exists(SessionCachePath))
+					{
+						Directory.Delete(SessionCachePath, true);
+						logger.Info("Deleted browser cache.");
+					}
 				}
 				catch (Exception e)
 				{
@@ -392,7 +461,8 @@ namespace SafeExamBrowser.Browser
 			var cefSettings = new CefSettings();
 
 			cefSettings.AcceptLanguageList = CultureInfo.CurrentUICulture.Name;
-			cefSettings.CachePath = appConfig.BrowserCachePath;
+			cefSettings.RootCachePath = appConfig.BrowserCachePath;
+			cefSettings.CachePath = SessionCachePath;
 			cefSettings.LogFile = appConfig.BrowserLogFilePath;
 			cefSettings.LogSeverity = error ? LogSeverity.Error : (warning ? LogSeverity.Warning : LogSeverity.Info);
 			cefSettings.PersistSessionCookies = !settings.DeleteCookiesOnStartup || !settings.DeleteCookiesOnShutdown;
