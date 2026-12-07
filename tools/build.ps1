@@ -45,7 +45,7 @@ if (Test-Path -LiteralPath $vswhere) {
 if (-not $msbuild) {
     $msbuild = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe'
     if (-not (Test-Path -LiteralPath $msbuild)) {
-        throw "No MSBuild available. Install VS 2022 Build Tools (tools\install-vs.ps1) — the in-box engine is missing too."
+        throw "No MSBuild available. Install VS 2022 Build Tools (tools\install-vs.ps1) - the in-box engine is missing too."
     }
     $useRoslyn = $true
 
@@ -114,6 +114,11 @@ if ($useRoslyn) {
     $msbuildArgs += "/p:TargetFrameworkRootPath=$refRoot\"
     $msbuildArgs += "/p:CscToolPath=$cscPath"
     $msbuildArgs += '/p:CscToolExe=csc.exe'
+
+    # SystemComponents is the only PackageReference project and the in-box engine
+    # cannot resolve those assets. Supply NAudio / WinRT contracts explicitly.
+    $shim = Get-ShortPath (Join-Path $PSScriptRoot 'legacy-package-refs.targets')
+    $msbuildArgs += "/p:CustomAfterMicrosoftCommonTargets=$shim"
 }
 
 Write-Host '--- msbuild ---'
