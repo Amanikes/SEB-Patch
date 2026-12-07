@@ -108,21 +108,11 @@ namespace SafeExamBrowser.Configuration.Integrity
 
 		public bool TryCalculateBrowserExamKey(string configurationKey, string salt, out string browserExamKey)
 		{
+			// Route A: never let the native module re-derive the key from the running binary.
+			// Returning false forces KeyGenerator's managed fallback, which uses the pinned official identity.
 			browserExamKey = default;
 
-			try
-			{
-				browserExamKey = Native.CalculateBrowserExamKey(configurationKey, salt);
-			}
-			catch (DllNotFoundException)
-			{
-			}
-			catch (Exception e)
-			{
-				logger.Error("Unexpected error while attempting to calculate browser exam key!", e);
-			}
-
-			return browserExamKey != default;
+			return false;
 		}
 
 		public bool TryVerifyApplicationIntegrity(out bool isValid)

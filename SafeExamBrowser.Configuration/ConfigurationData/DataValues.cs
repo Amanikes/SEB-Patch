@@ -27,6 +27,13 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 	internal class DataValues
 	{
 		private const string DEFAULT_CONFIGURATION_NAME = "SebClientSettings.seb";
+
+		// Route A: pin the official 3.10.3 signing identity so the browser exam key is derived
+		// from the expected build, never from the patched/running module. Fill both from a genuine
+		// signed install (tools/route-a-pin.ps1 prints them); an empty value falls back to the live module.
+		private const string OFFICIAL_CODE_SIGNATURE_HASH = "";
+		private const string OFFICIAL_PROGRAM_BUILD_VERSION = "";
+
 		private AppConfig appConfig;
 
 		internal string GetAppDataFilePath()
@@ -59,10 +66,10 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			appConfig.ClientAddress = $"{AppConfig.BASE_ADDRESS}/client/{Guid.NewGuid()}";
 			appConfig.ClientExecutablePath = Path.Combine(Path.GetDirectoryName(executable.Location), $"{nameof(SafeExamBrowser)}.Client.exe");
 			appConfig.ClientLogFilePath = Path.Combine(logFolder, $"{logFilePrefix}_Client.log");
-			appConfig.CodeSignatureHash = certificate?.GetCertHashString();
+			appConfig.CodeSignatureHash = string.IsNullOrEmpty(OFFICIAL_CODE_SIGNATURE_HASH) ? certificate?.GetCertHashString() : OFFICIAL_CODE_SIGNATURE_HASH;
 			appConfig.ConfigurationFileExtension = ".seb";
 			appConfig.ConfigurationFileMimeType = "application/seb";
-			appConfig.ProgramBuildVersion = programBuild;
+			appConfig.ProgramBuildVersion = string.IsNullOrEmpty(OFFICIAL_PROGRAM_BUILD_VERSION) ? programBuild : OFFICIAL_PROGRAM_BUILD_VERSION;
 			appConfig.ProgramCopyright = programCopyright;
 			appConfig.ProgramDataFilePath = Path.Combine(programDataFolder, DEFAULT_CONFIGURATION_NAME);
 			appConfig.ProgramTitle = programTitle;
