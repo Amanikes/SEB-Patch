@@ -66,13 +66,14 @@ if (-not $msbuild) {
 if ($useRoslyn) {
     $sln     = Get-ShortPath $sln
     $buildPath = Join-Path $PSScriptRoot 'wix'
-    $env:WIX = Get-ShortPath $buildPath
-    $wixRoot = $env:WIX
+    $wixRoot = Get-ShortPath $buildPath
 }
 else {
-    $env:WIX = $wix
     $wixRoot = $wix
 }
+
+# The wixproj expands "$(WIX)bin\heat.exe", so WIX must keep its trailing slash.
+$env:WIX = "$wixRoot\"
 
 Write-Host "MSBuild : $msbuild"
 Write-Host "WIX     : $wixRoot"

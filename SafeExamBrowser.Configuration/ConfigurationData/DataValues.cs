@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2025 ETH Zürich, IT Services
  * 
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -31,8 +31,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 		// Route A: pin the official 3.10.3 signing identity so the browser exam key is derived
 		// from the expected build, never from the patched/running module. Fill both from a genuine
 		// signed install (tools/route-a-pin.ps1 prints them); an empty value falls back to the live module.
-		private const string OFFICIAL_CODE_SIGNATURE_HASH = "";
-		private const string OFFICIAL_PROGRAM_BUILD_VERSION = "";
+		private const string OFFICIAL_CODE_SIGNATURE_HASH = "ECAC9DF025F5D208F6190FC4D6F9D329576598C7";
+		private const string OFFICIAL_PROGRAM_BUILD_VERSION = "3.10.3.960";
 
 		private AppConfig appConfig;
 

@@ -259,3 +259,17 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+
+# Local build toolchain artifacts (installed/downloaded, reproducible - not source)
+/tools/dotnet/host/
+/tools/dotnet/metadata/
+/tools/dotnet/packs/
+/tools/dotnet/sdk/
+/tools/dotnet/sdk-manifests/
+/tools/dotnet/shared/
+/tools/dotnet/templates/
+/tools/dotnet/ThirdPartyNotices.txt
+/tools/pkgs/
+/tools/sc-test/
+/tools/seb-official/
+/tools/wix/

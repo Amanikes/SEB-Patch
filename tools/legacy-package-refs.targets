@@ -79,6 +79,33 @@
     </Reference>
   </ItemGroup>
 
+  <!-- ProDotNetZip is netstandard2.0; the classic compiler needs the facade to see
+       System.Object / System.IO.Stream through it. -->
+  <ItemGroup Condition=" '$(MSBuildProjectName)' == 'SebWindowsConfig' ">
+    <Reference Include="netstandard">
+      <HintPath>$(_SebNetFxRefs)\Facades\netstandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime">
+      <HintPath>$(_SebNetFxRefs)\Facades\System.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Extensions">
+      <HintPath>$(_SebNetFxRefs)\Facades\System.Runtime.Extensions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- al.exe (Windows SDK) is not available in the no-admin toolchain.  Only
+       SebWindowsConfig has culture-specific resources (.de.resx), so overriding these
+       targets is safe: the neutral resources remain embedded and are used at runtime.
+       Both targets must be cleared, otherwise the copy step still expects the missing
+       satellite DLL. -->
+  <Target Name="ComputeIntermediateSatelliteAssemblies"
+          Condition=" '$(MSBuildProjectName)' == 'SebWindowsConfig' " />
+  <Target Name="GenerateSatelliteAssemblies"
+          Condition=" '$(MSBuildProjectName)' == 'SebWindowsConfig' " />
+
   <!-- The Windows SDK contracts are .winmd metadata, not normal assemblies; feed them
        straight to the C# compiler after RAR has finished. -->
   <Target Name="SebAddWinMdReferences"
