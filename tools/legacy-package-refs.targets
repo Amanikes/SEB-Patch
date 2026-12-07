@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Local build shim for SafeExamBrowser.SystemComponents.
+
+  This project is the only one in the solution that uses PackageReference (NAudio,
+  Microsoft.Windows.SDK.Contracts, Microsoft.Win32.Registry, System.Security.AccessControl).
+  The legacy (non-SDK) project format can only resolve PackageReference through a
+  Visual Studio MSBuild + NuGet's Microsoft.NuGet.targets.  When building with the
+  in-box .NET Framework MSBuild (or the dotnet SDK MSBuild without VS), those assets
+  are ignored and the project fails with missing NAudio / Windows.* types.
+
+  This file supplies the same references explicitly.  It is only used by tools\build.ps1
+  and never modified into the project files, so the normal CI build is unaffected.
+
+  Import it with:
+    /p:CustomAfterMicrosoftCommonTargets=<path to this file>
+    /p:TargetFrameworkRootPath=<net48 reference assemblies root>
+    /p:SebNuGetRoot=<NuGet package root>            (optional)
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <_SebNuGetRoot Condition=" '$(_SebNuGetRoot)' == '' and '$(SebNuGetRoot)' != '' ">$(SebNuGetRoot)</_SebNuGetRoot>
+    <_SebNuGetRoot Condition=" '$(_SebNuGetRoot)' == '' ">$(UserProfile)\.nuget\packages\</_SebNuGetRoot>
+    <_SebNuGetRoot Condition=" !HasTrailingSlash('$(_SebNuGetRoot)') ">$(_SebNuGetRoot)\</_SebNuGetRoot>
+
+    <_SebNetFxRefs Condition=" '$(_SebNetFxRefs)' == '' ">$(TargetFrameworkRootPath).NETFramework\$(TargetFrameworkVersion)</_SebNetFxRefs>
+
+    <!-- Version pinned by SafeExamBrowser.SystemComponents.csproj. -->
+    <_SebSdkContractsRoot>$(_SebNuGetRoot)microsoft.windows.sdk.contracts\10.0.28000.2705\ref\netstandard2.0</_SebSdkContractsRoot>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(MSBuildProjectName)' == 'SafeExamBrowser.SystemComponents' ">
+    <!-- NAudio 2.3.0: NAudio.dll is a net472 facade over the split netstandard2.0 assemblies. -->
+    <Reference Include="NAudio">
+      <HintPath>$(_SebNuGetRoot)naudio\2.3.0\lib\net472\NAudio.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Core">
+      <HintPath>$(_SebNuGetRoot)naudio.core\2.3.0\lib\netstandard2.0\NAudio.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Wasapi">
+      <HintPath>$(_SebNuGetRoot)naudio.wasapi\2.3.0\lib\netstandard2.0\NAudio.Wasapi.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.WinMM">
+      <HintPath>$(_SebNuGetRoot)naudio.winmm\2.3.0\lib\netstandard2.0\NAudio.WinMM.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Asio">
+      <HintPath>$(_SebNuGetRoot)naudio.asio\2.3.0\lib\netstandard2.0\NAudio.Asio.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Midi">
+      <HintPath>$(_SebNuGetRoot)naudio.midi\2.3.0\lib\netstandard2.0\NAudio.Midi.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.WinForms">
+      <HintPath>$(_SebNuGetRoot)naudio.winforms\2.3.0\lib\net472\NAudio.WinForms.dll</HintPath>
+    </Reference>
+
+    <!-- .NET Standard facades needed by the split NAudio assemblies.  All live in the GAC on 4.7.2+. -->
+    <Reference Include="netstandard">
+      <HintPath>$(_SebNetFxRefs)\Facades\netstandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime">
+      <HintPath>$(_SebNetFxRefs)\Facades\System.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Extensions">
+      <HintPath>$(_SebNetFxRefs)\Facades\System.Runtime.Extensions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices.WindowsRuntime">
+      <HintPath>$(_SebNetFxRefs)\Facades\System.Runtime.InteropServices.WindowsRuntime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- WinRT projection support for IAsyncOperation<T>, event projections, etc. -->
+    <Reference Include="System.Runtime.WindowsRuntime">
+      <HintPath>$(WinDir)\Microsoft.NET\Framework\v4.0.30319\System.Runtime.WindowsRuntime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- The Windows SDK contracts are .winmd metadata, not normal assemblies; feed them
+       straight to the C# compiler after RAR has finished. -->
+  <Target Name="SebAddWinMdReferences"
+          BeforeTargets="CoreCompile"
+          Condition=" '$(MSBuildProjectName)' == 'SafeExamBrowser.SystemComponents' ">
+    <ItemGroup>
+      <ReferencePath Include="$(_SebSdkContractsRoot)\*.winmd">
+        <Private>false</Private>
+      </ReferencePath>
+    </ItemGroup>
+  </Target>
+
+</Project>
