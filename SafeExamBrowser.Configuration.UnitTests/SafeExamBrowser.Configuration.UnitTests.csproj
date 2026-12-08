@@ -268,7 +268,10 @@
   <ItemGroup>
     <Compile Include="ConfigurationData\DataMapperTests.cs" />
     <Compile Include="ConfigurationData\DataProcessorTests.cs" />
+    <Compile Include="ConfigurationData\DataValuesTests.cs" />
     <Compile Include="ConfigurationRepositoryTests.cs" />
+    <Compile Include="Integrity\IntegrityModuleTests.cs" />
+    <Compile Include="RouteAIntegrationTests.cs" />
     <Compile Include="Cryptography\HashAlgorithmTests.cs" />
     <Compile Include="Cryptography\PasswordEncryptionTests.cs" />
     <Compile Include="Cryptography\PublicKeyEncryptionTests.cs" />

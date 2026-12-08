@@ -56,5 +56,29 @@ namespace SafeExamBrowser.Configuration.UnitTests.Cryptography
 				sut.CalculateConfigurationKeyHash(default, "https://www.safeexambrowser.org");
 			});
 		}
+
+		[TestMethod]
+		public void CalculateBrowserExamKeyHash_MustUseConfiguredOfficialIdentityForFallback()
+		{
+			appConfig.CodeSignatureHash = "ECAC9DF025F5D208F6190FC4D6F9D329576598C7";
+			appConfig.ProgramBuildVersion = "3.10.3.960";
+
+			var configurationKey = "f8220afdb73ee5d5029bf0f6ea2f2e045bb446ce7673cc65d2e4453546e1349c";
+			var requestHash = sut.CalculateBrowserExamKeyHash(configurationKey, default, "https://www.safeexambrowser.org");
+
+			Assert.AreEqual("6f061429364dd531fc7554a5dd926c512ef78121d0ef0cf3e8db3064e9230e3a", requestHash);
+		}
+
+		[TestMethod]
+		public void CalculateBrowserExamKeyHash_MustUseConfiguredBuildVersionForFallback()
+		{
+			appConfig.CodeSignatureHash = "ECAC9DF025F5D208F6190FC4D6F9D329576598C7";
+			appConfig.ProgramBuildVersion = "9.9.9.999";
+
+			var configurationKey = "f8220afdb73ee5d5029bf0f6ea2f2e045bb446ce7673cc65d2e4453546e1349c";
+			var requestHash = sut.CalculateBrowserExamKeyHash(configurationKey, default, "https://www.safeexambrowser.org");
+
+			Assert.AreEqual("5d8c3bd531e0c0d673496d288771e310cfc6a4234f71f39ce26691f328f22741", requestHash);
+		}
 	}
 }
